@@ -1,0 +1,2380 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세법 검색</title>
+<!-- Pretendard(무료 글꼴). 인터넷이 안 되면 맑은 고딕으로 보인다. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 차분하고 촘촘한 업무 도구(2026-09-30 시안 적용): 왼쪽 메뉴 + 흰 카드 + 얇은 선, 글꼴은 Pretendard 하나. */
+:root {
+  --bg: #fbfbfa; --side: #f5f4f1; --card: #ffffff; --ink: #1f1f1d; --ink2: #3a3935; --sub: #55534e; --faint: #6b6963;
+  --line: #e8e6e1; --line2: #f0eeea; --edge: #d5d2ca;
+  --accent: #4353c9; --accent-d: #3546bd; --accent-soft: #eceefb; --accent-ink: #ffffff; --hover: #f4f5fd;
+  --hl: #fff1b8; --soft: #f1f0ec; --warn: #8a5a00; --warn-soft: #fbf1dc;
+  --red-soft: #fbeae7; --red: #a33327; --green-soft: #e6f3ec; --green: #1f6b4c;
+  --shadow: 0 1px 2px rgba(31, 31, 29, .05), 0 4px 12px rgba(31, 31, 29, .03);
+  --gloss: linear-gradient(180deg, #5b6be0 0%, #3d4dc2 100%);
+  --gloss-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 2px rgba(31, 31, 29, .25);
+  --btn: linear-gradient(180deg, #ffffff 0%, #f7f6f3 100%);
+  --btn-shadow: 0 1px 1.5px rgba(31, 31, 29, .08);
+  --r: 10px; --r-s: 6px;
+  --font: "Pretendard Variable", Pretendard, "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #191a1c; --side: #1f2023; --card: #232528; --ink: #eceae6; --ink2: #d4d2cd; --sub: #b0ada6; --faint: #8f8c85;
+    --line: #34363a; --line2: #2c2e32; --edge: #45474c;
+    --accent: #8e9bf0; --accent-d: #a9b3f5; --accent-soft: #2a2f4a; --accent-ink: #14161f; --hover: #262a3d;
+    --hl: #4a4225; --soft: #2c2e32; --warn: #e2b66a; --warn-soft: #3a3222;
+    --red-soft: #402722; --red: #eea08c; --green-soft: #213428; --green: #8fcfa3;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px rgba(0, 0, 0, .2);
+    --gloss: linear-gradient(180deg, #a3aef6 0%, #8794ec 100%);
+    --gloss-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 1px 2px rgba(0, 0, 0, .4);
+    --btn: linear-gradient(180deg, #2b2d31 0%, #26282b 100%);
+    --btn-shadow: 0 1px 1.5px rgba(0, 0, 0, .3);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
+a { color: var(--accent-d); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+button { font: inherit; cursor: pointer; color: inherit; }
+
+/* 틀: 왼쪽 메뉴 + 윗줄(검색) + 본문 */
+#app { display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
+.side { grid-row: 1 / span 2; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--side); border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 20px; white-space: nowrap; }
+.sbrand { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-weight: 600; font-size: 15px; color: var(--ink); }
+.sbrand:hover { text-decoration: none; }
+.logo { width: 22px; height: 22px; border-radius: 6px; background: var(--gloss); box-shadow: var(--gloss-shadow); color: var(--accent-ink); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.snav, .sgroup { display: flex; flex-direction: column; gap: 2px; }
+.sh { padding: 0 8px 6px; font-size: 12px; font-weight: 500; color: var(--faint); }
+.sitem { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 8px; border: 0; border-radius: var(--r-s); background: none; color: var(--sub); font-size: 14px; text-align: left; width: 100%; overflow: hidden; }
+.sitem:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); text-decoration: none; }
+.sitem.on { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font-weight: 500; }
+.sitem svg { flex: 0 0 16px; }
+.sitem > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sitem.small { min-height: 32px; font-size: 13px; }
+.sitem .n { color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; font-weight: 400; }
+.side .tab.on { background: var(--accent-soft); color: var(--accent-d); font-weight: 600; }
+.side .tab.on .n { color: var(--accent-d); }
+.suser { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--sub); min-height: 44px; }
+.suser:empty { display: none; }
+.suser button { border: 0; background: none; color: var(--sub); font-size: 13px; padding: 8px 4px; }
+.suser button:hover { color: var(--accent-d); }
+
+.top { grid-column: 2; position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 9px 28px; display: flex; align-items: center; gap: 14px; }
+.top .brand, .top .navlink { display: none; white-space: nowrap; font-size: 14px; color: var(--sub); }
+.top .brand { font-weight: 600; color: var(--ink); font-size: 15px; }
+.top form { flex: 1; max-width: 1064px; }
+main { grid-column: 2; padding: 22px 28px 80px; min-width: 0; }
+.wrap { max-width: 1120px; }
+
+/* 검색창 */
+.search { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0 4px 0 10px; height: 36px; transition: border-color .15s, box-shadow .15s; }
+.search::before { content: ""; flex: 0 0 15px; height: 15px; background: currentColor; color: var(--faint); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") center / contain no-repeat; }
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 14.5px; padding: 6px 0; }
+.search input::placeholder { color: var(--faint); }
+.search button { border: 0; background: var(--gloss); box-shadow: var(--gloss-shadow); color: var(--accent-ink); border-radius: 6px; padding: 0 14px; height: 28px; font-weight: 600; font-size: 13.5px; }
+.search kbd { font: inherit; font-size: 12px; color: var(--faint); border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; background: var(--bg); }
+
+/* 첫 화면 */
+.home { grid-column: 2; grid-row: 1 / span 2; padding: 84px 28px 32px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.home-in { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.home h1 { font-size: 26px; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+.home .search { height: 52px; border-radius: 10px; padding: 0 8px 0 16px; gap: 10px; border-color: var(--edge); box-shadow: 0 1px 2px rgba(31, 31, 29, .05); }
+.home .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), 0 1px 2px rgba(31, 31, 29, .06); }
+.home .search::before { flex-basis: 18px; height: 18px; }
+.home .search input { font-size: 16px; }
+.home .search button { height: 36px; padding: 0 16px; border-radius: 7px; font-size: 14px; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.examples .lbl { font-size: 13px; color: var(--faint); }
+.chip { border: 1px solid var(--edge); background: var(--btn); box-shadow: var(--btn-shadow); color: var(--accent-d); border-radius: var(--r-s); padding: 4px 10px; font-size: 13px; transition: border-color .15s; }
+.chip:hover { border-color: var(--accent); }
+.hint { color: var(--faint); font-size: 13px; line-height: 1.8; }
+.hint b { color: var(--sub); font-weight: 600; }
+.status { margin-top: 22px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.panel, .recent { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; text-align: left; }
+.ph, .recent-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.ph h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.ph a, .recent-h a { font-size: 12px; font-weight: 500; }
+.ph .faint { font-weight: 400; font-size: 12px; }
+.rows, .recent ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.rows > li { border-bottom: 1px solid var(--line2); }
+.rows > li:last-child { border-bottom: 0; }
+.rowlink { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 16px; min-height: 44px; color: var(--ink); }
+.rowlink:hover { background: var(--hover); text-decoration: none; }
+.rowlink:hover .rt { color: var(--accent-d); }
+.rowlink::after { content: ""; flex: 0 0 7px; height: 7px; border-right: 1.6px solid var(--faint); border-top: 1.6px solid var(--faint); transform: rotate(45deg); opacity: .8; margin-left: 2px; }
+.rb { flex: 1; min-width: 0; }
+.rt { font-weight: 500; }
+.rs { font-size: 12px; color: var(--faint); }
+.rd { font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dday { flex: 0 0 46px; font-size: 12px; font-weight: 600; color: var(--sub); background: var(--soft); border-radius: 5px; padding: 2px 0; text-align: center; font-variant-numeric: tabular-nums; }
+.dday.soon { color: var(--warn); background: var(--warn-soft); }
+.panel .foot { padding: 9px 16px; font-size: 12px; color: var(--faint); }
+.panel details summary { cursor: pointer; padding: 9px 16px; font-size: 12px; color: var(--faint); }
+.recent li { padding: 9px 16px; border-bottom: 1px solid var(--line2); }
+.recent li:last-child { border-bottom: 0; }
+.recent li.dl { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.recent li.dl .dd { flex: 0 0 74px; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+.recent li.dl .cite { margin-left: auto; }
+.statusline { margin-top: auto; padding-top: 18px; text-align: center; font-size: 12px; color: var(--faint); }
+.mlogout { display: none; margin-top: 6px; }
+
+.card.meaning { margin-bottom: 18px; padding: 0; overflow: hidden; }
+.meaning .mh { font-weight: 600; font-size: 13px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.meaning .mh .faint { font-weight: 400; margin-left: 6px; font-size: 12px; }
+.meaning .mi { padding: 10px 16px; border-top: 1px solid var(--line2); }
+.meaning .mi:first-child { border-top: 0; }
+.meaning .mi .t { font-weight: 500; font-size: 14.5px; line-height: 1.5; }
+.meaning .mi .t a { color: var(--ink); }
+.meaning .mi .s { color: var(--sub); font-size: 13.5px; margin-top: 2px; }
+.meaning .mi .m { font-size: 12px; margin-top: 2px; }
+.meaning details summary { cursor: pointer; padding: 9px 16px; border-top: 1px solid var(--line2); }
+.meaning .list { border: 0; box-shadow: none; border-radius: 0; margin: 0; background: none; }
+.card.ai { margin-bottom: 18px; padding: 16px 18px; }
+.ai .ah { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ai .ah b { font-size: 14px; }
+.ai .notice { color: var(--sub); font-size: 12.5px; margin-top: 8px; line-height: 1.55; }
+.aibtn { border: 0; background: var(--gloss); box-shadow: var(--gloss-shadow); color: var(--accent-ink); border-radius: 6px; padding: 0 14px; height: 30px; font-weight: 600; font-size: 13.5px; }
+.ai .pts { margin: 10px 0 0; padding: 0; list-style: none; }
+.ai .pts li { padding: 9px 0; border-top: 1px solid var(--line2); line-height: 1.65; font-size: 14.5px; }
+.ai .pts li:first-child { border-top: 0; }
+.ai .pts .part { display: block; font-size: 12px; font-weight: 600; color: var(--accent-d); margin-bottom: 1px; }
+.ai .pts .quote { display: block; color: var(--sub); font-size: 12.5px; margin-top: 3px; line-height: 1.5; }
+.ai a.src { display: inline-block; font-size: 11.5px; line-height: 1.5; border: 1px solid var(--edge); border-radius: 5px; padding: 0 5px; margin-left: 4px; color: var(--accent-d); background: var(--btn); vertical-align: 1px; }
+.ai a.src:hover { border-color: var(--accent); text-decoration: none; }
+.ai .unv { color: var(--warn); background: var(--warn-soft); border-radius: 5px; padding: 1px 6px; font-size: 12px; margin-left: 4px; white-space: nowrap; }
+.ai .cav { margin-top: 10px; padding: 9px 12px; background: var(--warn-soft); color: var(--warn); border-radius: var(--r-s); font-size: 13.5px; line-height: 1.55; }
+.ai .qs { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12.5px; }
+.ai details { margin-top: 10px; font-size: 13px; }
+.ai details summary { cursor: pointer; color: var(--sub); }
+.ai .srcs { margin: 6px 0 0; padding: 0; list-style: none; }
+.ai .srcs li { padding: 3px 0; line-height: 1.5; }
+.ai .foot { margin-top: 10px; font-size: 12px; line-height: 1.55; }
+.reason .rh { font-size: 15px; margin: 14px 0 6px; color: var(--ink); }
+.reason .rh:first-child { margin-top: 0; }
+.reason .rk { font-weight: 600; margin: 10px 0 2px; }
+.reason .rb { color: var(--sub); line-height: 1.8; padding-left: 1em; }
+.addn { white-space: pre-wrap; line-height: 1.85; font-size: 14.5px; }
+.chcard .diff { background: none; padding: 4px 0 0; margin: 0; }
+.deleg { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.deleg > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.dchip { border: 1px solid var(--edge); background: var(--btn); box-shadow: var(--btn-shadow); border-radius: var(--r-s); padding: 2px 10px; color: var(--accent-d); }
+.dchip:hover { border-color: var(--accent); text-decoration: none; }
+.facets { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
+.facets > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchip { border: 1px solid var(--edge); background: var(--btn); box-shadow: var(--btn-shadow); color: var(--ink2); border-radius: var(--r-s); padding: 0 10px; height: 30px; font-size: 13px; }
+.fchip:hover { border-color: var(--accent); }
+.fchip .n { color: var(--faint); font-size: 12px; margin-left: 4px; }
+.fchip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-d); font-weight: 500; box-shadow: none; }
+.fchip.on .n { color: var(--accent-d); }
+.fchip.busy { opacity: .6; }
+
+.muted { color: var(--sub); }
+.faint { color: var(--faint); font-size: 13px; }
+.loading { color: var(--faint); padding: 40px 0; text-align: center; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 22px 26px; }
+.card + .card { margin-top: 14px; }
+
+/* 머리(조문 · 목차 · 일정 …): 카드 없이 제목만 */
+.card.head, .phead { background: none; border: 0; box-shadow: none; padding: 0 0 4px; border-radius: 0; }
+.crumb { font-size: 13px; color: var(--faint); margin-bottom: 8px; }
+.crumb a { color: var(--faint); }
+.head h2 { font-size: 24px; font-weight: 600; margin: 0 0 10px; letter-spacing: -0.02em; line-height: 1.4; }
+.head h2 .sub { font-weight: 500; color: var(--sub); }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 13px; color: var(--ink2); }
+.dot::before { content: "·"; margin-right: 10px; color: var(--faint); }
+.pill { display: inline-block; background: var(--soft); border-radius: 5px; padding: 1px 8px; font-size: 12px; font-weight: 500; color: var(--sub); white-space: nowrap; }
+.pill.accent { background: var(--accent-soft); color: var(--accent-d); }
+.pill.green { background: var(--green-soft); color: var(--green); }
+.pill.red { background: var(--red-soft); color: var(--red); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+a.pill:hover { text-decoration: none; filter: brightness(.97); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; font-size: 13px; align-items: center; }
+/* 머리 아래 동작은 누를 수 있는 단추 모양으로 */
+.actform { display: contents; }
+.actions > .link, .actions > a, .actform > button { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--r-s); background: var(--btn); box-shadow: var(--btn-shadow); font-size: 13px; color: var(--ink2); }
+.actions > .link:hover, .actions > a:hover, .actform > button:hover { border-color: var(--accent); color: var(--accent-d); text-decoration: none; }
+.link { border: 0; background: none; padding: 0; color: var(--accent-d); font-size: 13px; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.datebox { display: none; align-items: center; gap: 8px; }
+.datebox.on { display: inline-flex; }
+.datebox input, select { font: inherit; font-size: 13px; padding: 4px 10px; height: 32px; border: 1px solid var(--edge); border-radius: var(--r-s); background: var(--card); color: var(--ink); }
+.sync { margin-top: 12px; font-size: 12.5px; color: var(--faint); }
+
+.note { background: var(--warn-soft); color: var(--ink); border-radius: var(--r-s); padding: 12px 16px; margin: 14px 0; font-size: 14px; }
+.note .title { font-weight: 600; color: var(--warn); margin-bottom: 2px; }
+.upcoming { background: var(--accent-soft); border-radius: var(--r-s); padding: 10px 14px; margin-top: 14px; font-size: 13.5px; }
+
+/* 탭: 밑줄 */
+.tabs { display: flex; flex-wrap: wrap; gap: 0 22px; border-bottom: 1px solid var(--line); margin: 14px 0 18px; }
+.tabs .tab { border: 0; border-bottom: 2px solid transparent; background: none; padding: 9px 0; margin-bottom: -1px; color: var(--sub); white-space: nowrap; font-size: 14px; }
+.tabs .tab:hover { color: var(--ink); }
+.tabs .tab.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+.tabs .tab .n { color: var(--faint); font-size: 12px; margin-left: 4px; font-weight: 400; }
+.tabs.narrow { display: none; }
+
+/* 조문 본문 + 옆 칸(개정 전후) */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+.two.solo { grid-template-columns: minmax(0, 1fr); }
+.two.solo > aside { display: none; }
+.two > aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.two > aside h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.law-text { font-size: 16px; line-height: 1.9; word-break: keep-all; overflow-wrap: anywhere; }
+.law-text .p { margin: 0 0 10px; }
+.law-text .i { margin: 0 0 6px 1.5em; }
+.law-text .m { margin: 0 0 4px 3em; color: var(--sub); }
+.law-text .rev { color: var(--faint); font-size: 13px; }
+.focus { background: var(--hl); border-radius: var(--r-s); padding: 12px 16px; margin-bottom: 18px; white-space: pre-wrap; }
+.focus .label { font-size: 12.5px; color: var(--sub); display: block; margin-bottom: 4px; }
+
+/* 목록: 한 상자 안에 줄로 */
+.list { list-style: none; margin: 0 0 12px; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.list:empty { display: none; }
+.item { position: relative; padding: 13px 16px; border-bottom: 1px solid var(--line2); }
+.item:last-child { border-bottom: 0; }
+.item .t { font-weight: 500; font-size: 14.5px; line-height: 1.55; }
+.item .t a { color: var(--ink); }
+.item .t a:hover { color: var(--accent-d); text-decoration: none; }
+.item .t .sub { font-weight: 400; color: var(--sub); }
+/* 줄 전체가 눌리는 목록: 끝에 › */
+.item.go { padding-right: 38px; }
+.item.go:hover { background: var(--hover); }
+.item.go:hover .t a { color: var(--accent-d); }
+.item.go .t a::after { content: ""; position: absolute; inset: 0; }
+.item.go::after { content: ""; position: absolute; right: 16px; top: 50%; width: 7px; height: 7px; border-right: 1.6px solid var(--faint); border-top: 1.6px solid var(--faint); transform: translateY(-50%) rotate(45deg); opacity: .8; pointer-events: none; }
+.item.go .m a { position: relative; z-index: 1; }
+/* 사건 줄: 결과 | 제목 · 요지 | 번호 · 날짜 */
+.item.row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 200px; gap: 14px; align-items: start; }
+.oc { height: 22px; font-size: 12px; font-weight: 600; color: var(--sub); background: var(--soft); border-radius: 5px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+.oc.win { color: var(--green); background: var(--green-soft); }
+.rm { text-align: right; font-size: 12px; color: var(--faint); line-height: 1.6; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.list.mini { box-shadow: none; border: 0; border-radius: 0; background: none; margin: 0; }
+h3.sec { font-size: 14px; font-weight: 600; margin: 22px 0 6px; color: var(--ink); }
+h3.sec:first-child { margin-top: 4px; }
+details.exe > summary { cursor: pointer; list-style: none; }
+details.exe > summary::-webkit-details-marker { display: none; }
+details.exe > summary .t::after { content: " ▾"; color: var(--faint); font-weight: 400; }
+details.exe > summary:hover .t { color: var(--accent-d); }
+details.exe[open] > summary .t { color: var(--accent-d); }
+details.exe[open] > summary .t::after { content: " ▴"; }
+.item .s { color: var(--sub); font-size: 13.5px; margin-top: 3px; white-space: pre-wrap; line-height: 1.6; }
+.item .m { font-size: 12.5px; color: var(--faint); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 0; align-items: center; }
+.item .m > * + *::before { content: "·"; margin: 0 7px; }
+.item .m > .pill + *::before { content: ""; margin: 0 4px; }
+.addendum .body { white-space: pre-wrap; font-size: 14.5px; margin-top: 8px; color: var(--ink); line-height: 1.8; }
+.more { margin: 16px 0; text-align: center; }
+.btn-soft { border: 1px solid var(--edge); background: var(--btn); box-shadow: var(--btn-shadow); color: var(--ink2); border-radius: var(--r-s); padding: 0 18px; height: 34px; font-size: 13.5px; }
+.btn-soft:hover { border-color: var(--accent); color: var(--accent-d); }
+mark { background: var(--hl); color: inherit; border-radius: 3px; padding: 0 1px; }
+.intro { color: var(--faint); font-size: 13px; margin: 0 2px 10px; }
+.rhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+.rhead h1 { margin: 0; font-size: 20px; font-weight: 600; }
+
+.toc .h { font-weight: 600; margin: 22px 0 6px; color: var(--ink); font-size: 14.5px; }
+.toc .h:first-child { margin-top: 0; }
+.toc .a { padding: 3px 0; display: flex; gap: 12px; font-size: 14.5px; }
+.toc .a .no { flex: 0 0 96px; color: var(--faint); font-size: 14px; font-variant-numeric: tabular-nums; }
+.toc .a.del a { color: var(--faint); }
+
+.period { display: flex; gap: 6px 14px; padding: 11px 0; border-top: 1px solid var(--line2); align-items: baseline; flex-wrap: wrap; font-size: 14.5px; }
+.period:first-child { border-top: 0; }
+.period .d { flex: 0 0 210px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.period.cur .d a { font-weight: 600; }
+.diff { flex-basis: 100%; background: var(--bg); border: 1px solid var(--line2); border-radius: var(--r-s); padding: 12px 16px; margin-top: 6px; font-size: 14.5px; line-height: 1.85; }
+.diff .h { font-size: 12.5px; color: var(--faint); margin-bottom: 8px; }
+.diff .l { margin: 0 0 6px; word-break: keep-all; overflow-wrap: anywhere; }
+.diff .l.same { color: var(--faint); }
+.diff del, .diff .l.del { background: var(--red-soft); color: var(--red); text-decoration: line-through; text-decoration-thickness: 1px; border-radius: 3px; }
+.diff ins, .diff .l.add { background: var(--green-soft); color: var(--green); text-decoration: none; border-radius: 3px; }
+.diff .l.del { text-decoration: none; }
+.diff .l .lk { display: inline-block; min-width: 1.6em; font-size: 12px; opacity: .8; }
+.diff .l.same .lk { display: none; }
+.diff .l.del, .diff .l.add { padding: 4px 8px; border-radius: 6px; }
+.diff .l.del + .l.add { margin-top: -2px; }
+.law-text table.lt, .doc table.lt { border-collapse: collapse; margin: 8px 0 12px; font-size: 14px; white-space: normal; }
+.doc table.lt th, .doc table.lt td { border: 1px solid var(--line); padding: 6px 12px; text-align: left; vertical-align: top; line-height: 1.7; }
+.doc table.lt th { background: var(--soft); font-weight: 600; }
+.tscroll { overflow-x: auto; }
+/* 산식: 한 칸 상자, 분수는 위아래로 */
+.formula { display: flex; width: fit-content; align-items: center; flex-wrap: wrap; gap: 0 4px; background: var(--side); border: 1px solid var(--line2); border-radius: var(--r-s); padding: 8px 14px; margin: 4px 0 12px 1.5em; font-size: 15px; white-space: normal; max-width: 100%; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 6px; text-align: center; line-height: 1.5; }
+.frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 8px 3px; }
+.frac > span:last-child { padding: 3px 8px 0; }
+/* 글자 그림 그대로인 산식: 한글이 영문 두 칸인 고정폭 글꼴이어야 줄이 맞는다 */
+pre.art { font-family: "D2Coding", "NanumGothicCoding", "Noto Sans Mono CJK KR", "GulimChe", "굴림체", "DotumChe", "돋움체", monospace; font-size: 13.5px; line-height: 1.5; background: var(--side); border: 1px solid var(--line2); border-radius: var(--r-s); padding: 10px 14px; margin: 4px 0 12px 1.5em; overflow-x: auto; white-space: pre; }
+.law-text table.lt th, .law-text table.lt td { border: 1px solid var(--line); padding: 6px 12px; text-align: left; vertical-align: top; }
+.law-text table.lt th { background: var(--soft); font-weight: 600; }
+.diff .fold { color: var(--faint); font-size: 12.5px; margin: 0 0 6px; }
+
+/* 개정 전후 한눈에 */
+.band { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.chgbar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.chgbar .btn-soft { height: 30px; padding: 0 12px; font-size: 13px; }
+.bseg { flex: 1 1 0; min-width: 96px; display: flex; flex-direction: column; gap: 1px; background: var(--btn); border: 1px solid var(--edge); border-radius: var(--r-s); padding: 6px 10px; box-shadow: var(--btn-shadow); color: var(--sub); text-decoration: none; font: inherit; text-align: left; }
+.bseg:hover { text-decoration: none; border-color: var(--accent); color: var(--ink); }
+.bseg.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-d); box-shadow: none; }
+.bseg.more { flex: 0 0 auto; min-width: 0; justify-content: center; font-size: 13px; }
+.bseg .bd { font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.bseg.on .bd { color: var(--accent-d); }
+.bseg .bl { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+mark.chg { background: var(--accent-soft); border-bottom: 2px solid var(--accent); border-radius: 2px 2px 0 0; padding: 0 2px; cursor: pointer; }
+sup.yr { font-size: 10.5px; color: var(--accent-d); margin-left: 1px; }
+.chcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 10px; transition: box-shadow .3s; }
+.two > aside .chcard { margin-bottom: 0; }
+.chcard.flash { box-shadow: 0 0 0 2px var(--accent); }
+.chh { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 6px; font-size: 14px; }
+.chh b { font-weight: 600; }
+.chh .chl { margin-left: auto; display: flex; gap: 12px; font-size: 12.5px; }
+.chh .link { font-size: 12.5px; }
+.pairs { font-size: 13.5px; line-height: 1.75; }
+.pairs del { background: var(--red-soft); color: var(--red); text-decoration: line-through; text-decoration-thickness: 1px; border-radius: 3px; padding: 0 2px; }
+.pairs ins { background: var(--green-soft); color: var(--green); text-decoration: none; border-radius: 3px; padding: 0 2px; }
+.adn { font-size: 12.5px; color: var(--ink2); margin-top: 8px; line-height: 1.7; background: var(--side); border-radius: var(--r-s); padding: 8px 10px; }
+.adn.red { background: var(--red-soft); }
+.adn.none { background: none; padding: 0; color: var(--faint); }
+.trig { background: var(--hl); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+
+/* 문서 */
+.doc h2 { font-size: 20px; font-weight: 600; margin: 10px 0 0; line-height: 1.5; letter-spacing: -0.02em; }
+.doc section { margin-top: 24px; }
+.doc h3 { font-size: 13px; color: var(--faint); font-weight: 600; margin: 0 0 8px; letter-spacing: 0; }
+.doc .body { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.85; }
+.doc .lead-box { background: var(--side); border-radius: var(--r-s); padding: 12px 16px; }
+.back { font-size: 13px; color: var(--sub); display: inline-block; margin: 0 0 12px; }
+/* 읽기 보기: 제목 · 목차 · 긴 문장은 이음 자리에서 줄을 나눠 들여 쓴다 */
+.doc h3 .rawToggle { font-weight: 400; font-size: 12.5px; margin-left: 8px; }
+.dtoc { position: sticky; top: 55px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; margin: 0 0 8px; background: var(--card); border-bottom: 1px solid var(--line2); }
+.read { line-height: 1.85; word-break: keep-all; overflow-wrap: anywhere; }
+.read[hidden], .raw[hidden], .dtoc[hidden] { display: none; }
+.dh1 { font-size: 16.5px; font-weight: 600; margin: 30px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); scroll-margin-top: 112px; }
+.read > .dh1:first-child { margin-top: 6px; padding-top: 0; border-top: 0; }
+.dh2 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
+.dp { margin: 0 0 14px; }
+.dp > span { display: block; }
+.dp > .cl { padding-left: 1.2em; margin-top: 5px; }
+/* 누구의 말인지: 왼쪽 색 띠(파랑 = 청구인, 주황 = 처분청, 먹색 = 심판원). 색만이 아니라 범례 · 제목으로도 구분된다 */
+.role { border-left: 3px solid var(--line); padding-left: 14px; margin: 0 0 6px -17px; }
+.role.r-taxpayer { border-left-color: var(--accent); }
+.role.r-agency { border-left-color: #c9822b; }
+.role.r-judge { border-left-color: var(--ink); }
+.role > .dh1:first-child { margin-top: 30px; }
+.read > .role:first-child > .dh1:first-child, .rlegend + .role > .dh1:first-child { margin-top: 6px; padding-top: 0; border-top: 0; }
+.rlegend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12.5px; color: var(--sub); margin: 0 0 14px; }
+.rlegend .lg { display: inline-flex; align-items: center; gap: 6px; }
+.rlegend .lg.r-taxpayer::before, .rlegend .lg.r-agency::before, .rlegend .lg.r-judge::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--accent); }
+.rlegend .lg.r-agency::before { background: #c9822b; }
+.rlegend .lg.r-judge::before { background: var(--ink); }
+/* 판단을 맺는 문장: 형광펜 밑줄 + 조금 굵게 */
+mark.key, .rlegend .key { font-weight: 600; background: var(--hl); color: inherit; border-radius: 3px; padding: 1px 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(8px); background: var(--ink); color: var(--bg); padding: 8px 18px; border-radius: 8px; font-size: 13.5px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 10; }
+.toast.on { opacity: 1; transform: translateX(-50%); }
+
+/* 질문 모드(?view=ask) */
+.askform textarea { width: 100%; min-height: 260px; resize: vertical; font: inherit; font-size: 14.5px; line-height: 1.65; padding: 12px 14px; border: 1px solid var(--edge); border-radius: var(--r-s); background: var(--bg); color: var(--ink); outline: none; }
+.askform textarea:focus, .askform input[type=date]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.askform textarea:disabled { opacity: .6; }
+.askopts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px; font-size: 14px; }
+.askopts label { display: inline-flex; align-items: center; gap: 8px; }
+.askopts input[type=date] { font: inherit; font-size: 13.5px; padding: 4px 8px; border: 1px solid var(--edge); border-radius: var(--r-s); background: var(--bg); color: var(--ink); color-scheme: light dark; }
+.askopts .aibtn { margin-left: auto; height: 34px; padding: 0 20px; }
+.askopts .aibtn:disabled { opacity: .5; cursor: default; }
+.askform .notice, .askrun .notice { color: var(--sub); font-size: 12.5px; margin-top: 10px; line-height: 1.55; }
+.askmsg:empty { display: none; }
+.homenav { display: none; gap: 16px; justify-content: center; margin: 12px 0 0; font-size: 14px; }
+.calc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; padding: 16px 18px; margin-top: 12px; }
+.calc .cf { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.calc .cf > span { color: var(--muted, #666); }
+.calc .cf input, .calc .cf select { font: inherit; padding: 7px 9px; border: 1px solid var(--line, #e2e2e2); border-radius: 8px; background: var(--card, #fff); color: inherit; }
+.calc .cf.ck { flex-direction: row; align-items: center; gap: 8px; padding-top: 18px; }
+.calc .cf.ck input { width: 16px; height: 16px; }
+.calc .actions { grid-column: 1 / -1; }
+.calc-picker { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.calc-picker select, .calc-find { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.calc-picker form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.calc-picker .btn-soft { height: 38px; padding: 0 14px; }
+.calc-find { width: 100%; margin: 16px 0; }
+.calc-catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.calc-choice { display: block; padding: 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); color: var(--ink); text-decoration: none; }
+.calc-choice:hover, .calc-choice:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.calc-choice strong { display: block; margin-bottom: 8px; font-size: 17px; }
+.calc-choice p { color: var(--sub); font-size: 14px; line-height: 1.7; margin: 0 0 14px; }
+.calc-choice span { color: var(--accent-d); font-size: 13px; }
+.calc .full { grid-column: 1 / -1; }
+.calc .cf small { color: var(--sub); line-height: 1.6; }
+.calc .confirm { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.7; }
+.calc .confirm input { margin-top: 5px; }
+.calc button:disabled { opacity: .5; cursor: not-allowed; }
+.calc-sum { display: flex; flex-wrap: wrap; gap: 18px; align-items: baseline; margin-top: 12px; }
+.calc-sum .big b { font-size: 22px; margin: 0 2px 0 6px; font-variant-numeric: tabular-nums; }
+.calc-sum .lbl { color: var(--muted, #666); font-size: 13px; }
+.calc-sum .total b { color: var(--accent, #2563eb); }
+.calc-sum .meta { flex-basis: 100%; }
+.dividend-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px; }
+#dividendBatchMount { display:block; max-width:none; padding:0; }
+#dividendBatchRows input,#dividendBatchRows select { font:inherit; padding:8px; border:1px solid var(--line); border-radius:5px; background:var(--card); color:inherit; }
+#dividendBatchRows select { min-width:140px; }
+#dividendBatchMount .confirm { margin:10px 0; }
+#dividendBatchOut details { margin:10px 0; }
+.dividend-fields[hidden], #dividendForm [hidden] { display:none; }
+.dividend-lot { display:grid; grid-template-columns:1fr .7fr 1.3fr auto; gap:8px; align-items:end; margin:10px 0; }
+.dividend-lot input { min-width:0; width:100%; box-sizing:border-box; }
+.dividend-table { overflow-x:auto; }
+#dividendForm .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+#dividendForm .actions select { font:inherit; max-width:100%; padding:7px; color:inherit; background:var(--card); border:1px solid var(--line); }
+@media(max-width:700px) { .dividend-fields { grid-template-columns:1fr; } .dividend-lot { grid-template-columns:1fr 1fr; padding-bottom:12px; border-bottom:1px solid var(--line); } }
+.calc-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.calc-t th, .calc-t td { padding: 7px 8px; border-bottom: 1px solid var(--line, #e2e2e2); vertical-align: top; text-align: left; }
+.calc-t td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 경우 비교표 */
+.cmp-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cmp-t th, .cmp-t td { padding: 7px 8px; border-bottom: 1px solid var(--line, #e2e2e2); vertical-align: top; text-align: left; }
+.cmp-t th { font-weight: 600; }
+.cmp-t td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmp-t tr.grp td { background: var(--bg, #f7f7f8); color: var(--muted, #666); font-size: 12px; font-weight: 600; padding-top: 10px; }
+.cmp-t td.na { color: var(--muted, #666); font-style: italic; }
+.cmp-t tr.differs td { background: var(--warn-soft, #fff7e6); }
+.cmp-t td.first { color: var(--muted, #666); white-space: nowrap; }
+.cmp-t td .sub { display: block; font-size: 11px; color: var(--muted, #666); margin-top: 2px; }
+.fbbox { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; font-size: 13px; }
+.fbbox button { font: inherit; font-size: 12px; padding: 5px 10px; border: 1px solid var(--line, #e2e2e2); border-radius: 8px; background: var(--card, #fff); cursor: pointer; }
+.fbbox button.on { border-color: var(--accent, #4f46e5); color: var(--accent, #4f46e5); }
+.fbbox .fb-status { color: var(--muted, #666); font-size: 12px; }
+.fbform { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 8px; width: 100%; }
+.fbform label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted, #666); }
+.fbform input, .fbform select { font: inherit; padding: 6px 8px; border: 1px solid var(--line, #e2e2e2); border-radius: 8px; background: var(--card, #fff); color: inherit; }
+.notice-rec { margin-top: 14px; font-size: 12px; color: var(--muted, #666); line-height: 1.5; }
+.calc-t td.f, .calc-t td.c { color: var(--muted, #666); }
+@media (max-width: 700px) { .calc { grid-template-columns: 1fr; } }
+.askq summary { cursor: pointer; font-size: 13px; color: var(--sub); }
+.askq .qtext { white-space: pre-wrap; font-size: 14px; line-height: 1.65; margin-top: 8px; color: var(--ink2); }
+.askbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.md { font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
+.md h3 { font-size: 18px; margin: 22px 0 8px; } .md h4 { font-size: 16px; margin: 20px 0 6px; } .md h5 { font-size: 15px; margin: 16px 0 4px; }
+.md > :first-child { margin-top: 0; }
+.md p { margin: 8px 0; }
+.md ul, .md ol { margin: 6px 0; padding-left: 1.4em; }
+.md li { margin: 2px 0; }
+.md li > ul, .md li > ol { margin: 2px 0; }
+.md h6 { font-size: 14.5px; margin: 14px 0 4px; }
+.md pre.mdpre { margin: 10px 0; padding: 10px 14px; background: var(--soft); border-radius: var(--r-s); overflow-x: auto; white-space: pre; font-family: ui-monospace, "D2Coding", Consolas, monospace; font-size: 13.5px; line-height: 1.6; }
+.md blockquote { margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--edge); color: var(--ink2); background: var(--soft); border-radius: 0 var(--r-s) var(--r-s) 0; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.md .mdtable { overflow-x: auto; margin: 10px 0; }
+.md table { border-collapse: collapse; font-size: 14px; min-width: 60%; }
+.md th, .md td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.md th { background: var(--soft); font-weight: 600; }
+.vbox h3 { font-size: 15px; margin: 0 0 6px; }
+.vbox h4 { font-size: 13.5px; margin: 16px 0 6px; color: var(--sub); font-weight: 600; }
+.vbox ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.vbox li { padding: 5px 0; border-top: 1px solid var(--line2); line-height: 1.5; }
+.vbox li:first-child { border-top: 0; }
+.vbox li .faint { display: block; font-size: 12.5px; }
+.vbox .counts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.vbox details summary { cursor: pointer; font-size: 13px; color: var(--faint); padding: 4px 0; }
+.note.bad { background: var(--red-soft); } .note.bad .title { color: var(--red); }
+
+@media (max-width: 1180px) {
+  .two { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  #app { display: block; }
+  .side { display: none; }
+  .top { padding: 9px 14px; }
+  .top .brand, .top .navlink { display: inline; }
+  main { padding: 16px 14px 70px; }
+  .home { padding: 48px 14px 28px; min-height: 100vh; }
+  .cards2 { grid-template-columns: minmax(0, 1fr); }
+  .mlogout { display: block; }
+  .tabs.narrow { display: flex; }
+  .card { padding: 18px 16px; }
+  .head h2 { font-size: 21px; }
+  .item.row { grid-template-columns: 64px minmax(0, 1fr); }
+  .item.row .rm { grid-column: 2; text-align: left; }
+  .period .d { flex-basis: 100%; }
+  .toc .a .no { flex-basis: 80px; }
+  .askopts .aibtn { margin-left: 0; width: 100%; }
+  .homenav { display: flex; }
+}
+/* 아주 좁은 화면: 윗줄 링크(질문 · 세무일정)가 넘치지 않게 검색창을 둘째 줄로 */
+@media (max-width: 520px) {
+  .top { flex-wrap: wrap; row-gap: 8px; }
+  .top form { order: 3; flex-basis: 100%; }
+  /* 윗줄이 두 줄이 되어 높아진 만큼 따라다니는 목차 · 제목 이동 자리도 내린다 */
+  .dtoc { top: 87px; }
+  .dh1 { scroll-margin-top: 180px; } /* 목차 칩이 두 줄이 되는 폭(390px 안팎)까지 가리지 않게 */
+}
+.support-link{display:block;padding:12px 16px;font-size:11px;line-height:1.7;color:var(--sub);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script src="/assets/activity-ui.js"></script>
+<script src="/assets/dividend-batch.js"></script>
+<script src="/assets/dividend-history.js"></script>
+<script>
+"use strict";
+const $app = document.getElementById("app");
+const EXAMPLES = ["소득세법 45조", "소법 97의2 2022년", "상증법 45조의2 부칙", "이월결손금 재결례", "1세대 1주택 비과세", "조심 2026서0879"];
+const SRC_LABEL = { ttSpecialDecc: "재결례", prec: "판례", ntsCgmExpc: "예규", articles: "조문", annexes: "별표·서식", expc: "해석례", detc: "헌재", admrul: "행정규칙", bsc: "통칙", exe: "집행기준", ntsDcs: "심사례", ntsPrec: "판례", ntsQa: "해석" };
+// 납세자 쪽에서 이긴 결과(인용 · 국패 · 과세적부 채택)는 초록으로
+const WIN = /인용|국패|(^|일부)채택/;
+
+// ── 도구 ──────────────────────────────────────────────
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ymd = (s) => (s && s.length === 8 ? `${s.slice(0, 4)}.${s.slice(4, 6)}.${s.slice(6, 8)}` : s || "");
+const dash = (s) => (s && s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : s || "");
+// 로그인이 풀렸으면(401) 로그인 화면으로
+// 탭마다 8자리 번호 — 이용 기록이 한 흐름(검색 → 조문 → 계산)을 잇는 데 쓴다. 사람이 아니라 탭이다(sessionStorage).
+const SID = (() => { try { let s = sessionStorage.getItem("sebeop-sid"); if (!s) { s = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("sebeop-sid", s); } return s; } catch { return ""; } })();
+const SID_HEADERS = SID ? { "x-sebeop-sid": SID } : {};
+const api = async (path) => { const r = await fetch(path, { headers: SID_HEADERS }); if (r.status === 401) { location.href = "/login"; throw new Error("로그인이 필요합니다."); } if (!r.ok) { let d; try { d=await r.json(); } catch {} throw new Error(d?.message||`요청을 처리하지 못했습니다 (${r.status}).`); } return r.json(); };
+// 화면 단추가 보내는 기록(피드백) — JSON + x-sebeop-ui 머리글(다른 사이트의 폼 · 링크로는 못 보낸다)
+const uiPost = async (path, body) => { const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-sebeop-ui": "1", ...SID_HEADERS }, body: JSON.stringify(body) }); if (r.status === 401) { location.href = "/login"; throw new Error("로그인이 필요합니다."); } let j; try { j = await r.json(); } catch { j = { status: "error", message: `서버 응답 ${r.status}` }; } return j; };
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1600); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast("복사했습니다"); } catch { toast("복사하지 못했습니다"); } }
+function highlight(text, terms) {
+  let h = esc(text);
+  for (const t of terms || []) {
+    if (!t) continue;
+    const re = new RegExp(t.split("").map((c) => esc(c).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*"), "g");
+    h = h.replace(re, (m) => `<mark>${m}</mark>`);
+  }
+  return h;
+}
+function lawLink(a) {
+  if (a.version.status === "현행") return `https://www.law.go.kr/법령/${encodeURIComponent(a.law)}/${encodeURIComponent(a.article)}`;
+  return `https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=${a.version.mst}&efYd=${a.version.effectiveDate}`;
+}
+const qParam = () => new URLSearchParams(location.search).get("q") || "";
+
+// ── 답 글 변환기 시작(질문 모드) ──
+// AI가 쓴 답 글(마크다운)을 그린다. 먼저 esc로 전부 이스케이프한 뒤 제목 · 굵게 · 목록 · 표 · 인용 · 구분선 · 코드 칸(```) 모양만 태그로 바꾼다.
+// 링크 · 그림은 만들지 않는다(답 글 속 주소를 누르게 하지 않는다). tests/ask.test.ts가 이 구간만 떼어 돌린다 — esc 말고 다른 함수를 부르지 않는다.
+const mdInline = (s) => s.replace(/\*\*(?=\S)(.+?)\*\*/g, "<strong>$1</strong>");
+const mdCells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+function mdHtml(src) {
+  const lines = esc(src).replace(/\r\n?/g, "\n").split("\n");
+  const out = [];
+  let para = [];
+  const flush = () => { if (para.length) out.push(`<p>${para.map(mdInline).join("<br>")}</p>`); para = []; };
+  const LIST = /^(\s*)([-*•]|\d{1,3}[.)])\s+(.*)$/;
+  const ROW = /^\s*\|.*\|\s*$/;
+  const QUOTE = /^\s*&gt;\s?/;
+  const FENCE = /^\s*(```|~~~)/;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    let m;
+    if (FENCE.test(l)) {
+      // 계산 칸 등: 줄 모양 그대로(고정폭). 닫는 줄이 없으면 끝까지.
+      flush();
+      const code = [];
+      for (i++; i < lines.length && !FENCE.test(lines[i]); i++) code.push(lines[i]);
+      out.push(`<pre class="mdpre">${code.join("\n")}</pre>`);
+      continue;
+    }
+    if (!l.trim()) { flush(); continue; }
+    if ((m = l.match(/^\s*(#{1,6})\s+(.*?)\s*#*\s*$/))) {
+      flush();
+      const n = Math.min(m[1].length + 2, 6);
+      out.push(`<h${n}>${mdInline(m[2])}</h${n}>`);
+      continue;
+    }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { flush(); out.push("<hr>"); continue; }
+    if (QUOTE.test(l)) {
+      flush();
+      const q = [];
+      for (; i < lines.length && QUOTE.test(lines[i]); i++) q.push(lines[i].replace(QUOTE, ""));
+      i--;
+      out.push(`<blockquote>${q.map(mdInline).join("<br>")}</blockquote>`);
+      continue;
+    }
+    if (ROW.test(l)) {
+      flush();
+      const rows = [];
+      for (; i < lines.length && ROW.test(lines[i]); i++) rows.push(mdCells(lines[i]));
+      i--;
+      const sep = (r) => r.every((c) => /^:?-{2,}:?$/.test(c));
+      const head = rows.length > 1 && sep(rows[1]) ? rows[0] : undefined;
+      const body = rows.filter((r, k) => !(head && k <= 1) && !sep(r));
+      out.push(`<div class="mdtable"><table>${head ? `<thead><tr>${head.map((c) => `<th>${mdInline(c)}</th>`).join("")}</tr></thead>` : ""}<tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${mdInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      continue;
+    }
+    if ((m = l.match(LIST))) {
+      // 들여 쓴 줄은 바로 앞 항목 안의 목록으로(번호 목록 속 글머리표가 번호를 끊지 않게). 같은 깊이에서 종류가 바뀌면 새 목록.
+      flush();
+      const stack = [];
+      let html = "";
+      const open = (tag, mark) => { const start = tag === "ol" ? parseInt(mark, 10) : 1; return `<${tag}${start !== 1 ? ` start="${start}"` : ""}>`; };
+      for (; i < lines.length && (m = lines[i].match(LIST)); i++) {
+        const indent = m[1].replace(/\t/g, "    ").length;
+        const tag = /\d/.test(m[2]) ? "ol" : "ul";
+        while (stack.length && indent < stack[stack.length - 1].indent) html += `</li></${stack.pop().tag}>`;
+        const top = stack[stack.length - 1];
+        if (!top || indent > top.indent) {
+          html += open(tag, m[2]);
+          stack.push({ indent, tag });
+        } else if (top.tag !== tag) {
+          html += `</li></${stack.pop().tag}>${open(tag, m[2])}`;
+          stack.push({ indent, tag });
+        } else html += "</li>";
+        html += `<li>${mdInline(m[3])}`;
+      }
+      i--;
+      while (stack.length) html += `</li></${stack.pop().tag}>`;
+      out.push(html);
+      continue;
+    }
+    para.push(l);
+  }
+  flush();
+  return out.join("\n");
+}
+// ── 답 글 변환기 끝
+
+// ── 라우팅: ?q=검색어 · ?doc=src:id ─────────────────────
+function go(params, replace) {
+  const u = new URL(location.href);
+  u.search = new URLSearchParams(params).toString();
+  history[replace ? "replaceState" : "pushState"]({}, "", u);
+  render();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("popstate", render);
+const search = (q) => go({ q });
+
+const ICON = {
+  search: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg>`,
+  ask: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7l-3 2.5v-2.5h-.5a1 1 0 0 1-1-1z"></path></svg>`,
+  cal: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"></rect><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"></path></svg>`,
+};
+
+// 왼쪽 메뉴(넓은 화면). 좁은 화면에서는 숨고 윗줄의 이름 · 세무일정 링크가 대신한다.
+function sideBar() {
+  const view = new URLSearchParams(location.search).get("view");
+  const schedule = view === "schedule", ask = view === "ask", calculator = view === "calculators" || CALCULATORS.some(c => c.view === view);
+  return `<nav class="side" aria-label="메뉴">
+    <a class="sbrand" href="?"><span class="logo">세</span>세법 검색</a>
+    <div class="snav">
+      <a class="sitem ${schedule || ask || calculator ? "" : "on"}" href="?">${ICON.search}<span>검색</span></a>
+      <a class="sitem ${ask ? "on" : ""}" href="?view=ask">${ICON.ask}<span>질문</span></a>
+      <a class="sitem ${schedule ? "on" : ""}" href="?view=schedule">${ICON.cal}<span>세무일정</span></a>
+      <a class="sitem ${calculator ? "on" : ""}" href="?view=calculators">${ICON.cal}<span>계산기</span></a>
+      <a class="sitem" href="/history">${ICON.ask}<span>내 이용 내역</span></a>
+    </div>
+    <div id="sideExtra"></div>
+    <div class="sgroup" id="sidePop"></div>
+    <div class="suser" id="sideUser"></div>
+<a class="support-link" href="mailto:admin@example.com">관리자 문의<br>admin@example.com</a>
+  </nav>`;
+}
+
+function topBar(q) {
+  return `${sideBar()}<div class="top"><a class="brand" href="?">세법 검색</a>
+    <form class="search" onsubmit="event.preventDefault(); search(this.q.value)"><input name="q" value="${esc(q)}" autocomplete="off" aria-label="검색어"><button>검색</button></form><a class="navlink" href="?view=ask">질문</a><a class="navlink" href="?view=schedule">세무일정</a><a class="navlink" href="?view=calculators">계산기</a><a class="navlink" href="/history">내 이용 내역</a></div>`;
+}
+
+// 메뉴에 넣을 것: 자주 찾는 조문(쌓이기 전에는 검색 예시), 로그인한 사람. 한 번 받아 두고 화면을 바꿀 때마다 다시 채운다.
+let popularOnce, statusOnce;
+const getPopular = () => (popularOnce ??= api("/api/popular").catch(() => ({ items: [] })));
+const getStatus = () => (statusOnce ??= api("/api/status").catch(() => undefined));
+async function fillSide() {
+  const [pop, s] = await Promise.all([getPopular(), getStatus()]);
+  const $p = document.getElementById("sidePop");
+  if ($p) {
+    const popular = pop.items.length >= 3;
+    const items = popular ? pop.items.slice(0, 7).map((x) => x.label) : EXAMPLES.slice(0, 5);
+    $p.innerHTML = `<div class="sh">${popular ? "자주 찾는 조문" : "이렇게 찾아보세요"}</div>`
+      + items.map((x) => `<a class="sitem small" href="?q=${encodeURIComponent(x)}"><span>${esc(x)}</span></a>`).join("");
+  }
+  const $u = document.getElementById("sideUser");
+  if ($u && s && s.user) $u.innerHTML = `<span><a href="/account">${esc(s.user)}</a>${s.role === "admin" ? ' · <a href="/admin">관리자</a>' : ''}</span><form method="post" action="/logout"><button>로그아웃</button></form>`;
+  if (s && s.user && !document.getElementById("accountMobile")) {
+    const top = document.querySelector(".top");
+    if (top) top.insertAdjacentHTML("beforeend", `<a id="accountMobile" class="navlink" href="${s.role === "admin" ? '/admin' : '/account'}">${s.role === "admin" ? '관리자' : '내 계정'}</a>`);
+  }
+}
+
+// "/"를 누르면 검색창으로
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return;
+  const $q = document.querySelector(".search input");
+  if ($q) { e.preventDefault(); $q.focus(); $q.select(); }
+});
+
+function render() {
+  route();
+  fillSide();
+}
+
+function route() {
+  const p = new URLSearchParams(location.search);
+  if (p.get("doc")) return renderDoc(p.get("doc"), p.get("q") || "");
+  if (p.get("exe")) return renderExe(p.get("exe"), p.get("book") || "", p.get("q") || "");
+  if (p.get("view") === "schedule") return renderSchedule();
+  if (p.get("view") === "calculators") return renderCalculators();
+  if (p.get("view") === "dividend") return renderDividend();
+  if (p.get("view") === "calc") return renderCalc();
+  if (p.get("view") === "gift") return renderGift();
+  if (p.get("view") === "acq") return renderAcq();
+  if (p.get("view") === "compare") return renderCompare();
+  if (p.get("view") === "ask") return renderAsk(p.get("id") || "");
+  if (p.get("annex")) return renderAnnex(p.get("annex"), p.get("asOf") || "");
+  if (p.get("amend")) return renderAmendment(p.get("amend"));
+  if (p.get("rule")) return renderRule(p.get("rule"), p.get("asOf") || "");
+  const q = (p.get("q") || "").trim();
+  if (!q) return renderHome();
+  renderSearch(q, p.get("tab"));
+}
+
+function renderHome() {
+  document.title = "세법 검색";
+  $app.innerHTML = `${sideBar()}<div class="home"><div class="home-in">
+    <h1>무엇을 찾으세요?</h1>
+    <form class="search" onsubmit="event.preventDefault(); search(this.q.value)"><input name="q" autofocus autocomplete="off" placeholder="조문 · 키워드 · 사건번호" aria-label="검색어"><kbd>/</kbd><button>검색</button></form>
+    <div class="examples"><span class="lbl">이렇게 치면 됩니다</span>${EXAMPLES.map((e) => `<button class="chip" onclick="search(${esc(JSON.stringify(e))})">${esc(e)}</button>`).join("")}</div>
+    <div class="homenav"><a href="?view=ask">질문(논점 검토) →</a><a href="?view=schedule">세무일정 →</a><a href="?view=calculators">계산기 →</a></div>
+    <div class="hint"><b>날짜</b>를 붙이면 그날 시행본 (연도만 쓰면 12월 31일) · <b>부칙 · 재결례 · 판례 · 예규 · 심사례 · 통칙 · 집행기준</b>을 붙이면 그것부터</div>
+    <div id="status" class="status"></div>
+  </div></div>`;
+  loadStatus();
+}
+
+// 자료 신선도와 최근 공포된 개정. 오래되면 부드럽게 알린다.
+async function loadStatus() {
+  const s = await getStatus();
+  const $s = document.getElementById("status");
+  if (!$s || !s) return;
+  const synced = s.lawsSyncedAt ? s.lawsSyncedAt.replace(/-/g, ".") : "알 수 없음";
+  const paidNotice=s.billing?.mode==='prepaid'?`<div class="note">월 이용 ${s.billing.active?'기간 유효':'기간 만료·미등록'} · AI 사용 가능 잔액 ${won(s.billing.available)}원 ${!s.billing.accepted?'· 요금 안내 확인 필요':''} · <a href="/account">이용 기간·충전 내역</a></div>`:'';
+  const stale = s.stale
+    ? `<div class="note"><div class="title">자료가 ${s.staleDays ?? "?"}일째 갱신되지 않았습니다</div>마지막 법령 확인 ${synced}. 그 뒤 개정은 반영되지 않았을 수 있습니다. 관리자에게 알려 주세요.${s.lastUpdate && !s.lastUpdate.ok ? ` <span class="faint">(마지막 갱신 실패: ${esc(s.lastUpdate.failures.join(", "))})</span>` : ""}</div>`
+    : "";
+  const line = `<div class="statusline">법령 자료 ${synced} 확인${s.updating ? " · 지금 갱신 중" : ""}${s.nts ? ` · 예규 본문 ${s.nts.have.toLocaleString()} / ${s.nts.total.toLocaleString()}건${s.nts.filling ? " (채우는 중)" : ""}` : ""} · 출처 법제처, 국세청 국세법령정보시스템${s.user ? `<form class="mlogout" method="post" action="/logout"><a href="/account">${esc(s.user)}</a>${s.role === "admin" ? ' · <a href="/admin">관리자</a>' : ''} · <button class="link" style="font-size:inherit">로그아웃</button></form>` : ""}</div>`;
+  // 다가오는 기한(62일) — 세무일정
+  let dl = [];
+  try {
+    const t = new Date(`${s.today}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + 62);
+    dl = (await api(`/api/schedule?from=${s.today}&to=${t.toISOString().slice(0, 10)}`)).deadlines;
+  } catch {}
+  const days = (d) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${s.today}T00:00:00Z`)) / 86_400_000);
+  const dlRow = (d) => {
+    const n = days(d.date);
+    const wd = "일월화수목금토"[new Date(`${d.date}T00:00:00Z`).getUTCDay()];
+    const sub = [d.period, d.statutory !== d.date ? `${Number(d.statutory.slice(8))}일이 휴일이라 순연` : ""].filter(Boolean).join(" · ");
+    return `<li><a class="rowlink" href="?q=${encodeURIComponent(`${d.law} ${d.article}`)}" title="근거: ${esc(d.law)} ${esc(d.article)}">
+      <span class="dday ${n <= 14 ? "soon" : ""}">${n === 0 ? "오늘" : `D-${n}`}</span>
+      <span class="rb"><span class="rt">${esc(d.name)}</span>${d.verified ? "" : ` <span class="pill red" title="${esc(d.note || "")}">근거 확인 필요</span>`}<div class="rs">${esc(sub)}</div></span>
+      <span class="rd">${Number(d.date.slice(5, 7))}.${d.date.slice(8)} ${wd}</span></a></li>`;
+  };
+  const cards = [];
+  if (dl.length) {
+    cards.push(`<section class="panel"><div class="ph"><h2>다가오는 기한</h2><a href="?view=schedule">세무일정 전체 →</a></div><ul class="rows">${dl.slice(0, 5).map(dlRow).join("")}</ul></section>`);
+  }
+  const tax = (s.recent || []).filter((r) => r.tax && r.revisionType !== "타법개정");
+  const other = (s.recent || []).filter((r) => !r.tax || r.revisionType === "타법개정");
+  if (tax.length || other.length) {
+    const today8 = s.today.replaceAll("-", "");
+    const row = (r) => {
+      const ef = r.effectiveDates[0] || "";
+      return `<li><a class="rowlink" href="?amend=${encodeURIComponent(r.name + "|" + r.promulgationDate)}" title="${ymd(r.promulgationDate)} 공포">
+        <span class="rb"><span class="rt">${esc(r.name)}</span></span><span class="rs">${esc(r.revisionType || "")}</span>
+        <span class="pill ${ef > today8 ? "green" : ""}">${ef ? `${ef.slice(4, 6)}.${ef.slice(6, 8)} 시행` : ""}${r.effectiveDates.length > 1 ? ` 외 ${r.effectiveDates.length - 1}` : ""}</span></a></li>`;
+    };
+    const latest = tax[0] ? `${ymd(tax[0].promulgationDate)} 공포부터` : "";
+    cards.push(`<section class="panel"><div class="ph"><h2>최근 공포된 세법 개정</h2><span class="faint">${latest}</span></div>
+      ${tax.length ? `<ul class="rows">${tax.slice(0, 6).map(row).join("")}</ul>` : `<div class="foot">최근 45일 사이 세법 일부 · 전부개정은 없습니다.</div>`}
+      ${other.length ? `<details><summary>그 밖의 법령 · 타법개정 ${other.length}건</summary><ul class="rows">${other.slice(0, 30).map(row).join("")}</ul></details>` : ""}</section>`);
+  }
+  const updateNotice = !s.stale && s.updates?.needsAttention ? `<div class="note"><div class="title">자료 갱신 확인 필요</div>${esc(s.updates.message)}</div>` : "";
+  $s.innerHTML = paidNotice + stale + updateNotice + (cards.length ? `<div class="cards2">${cards.join("")}</div>` : "") + line;
+}
+
+function deadlineRow(d) {
+  const wd = "일월화수목금토"[new Date(`${d.date}T00:00:00Z`).getUTCDay()];
+  const shifted = d.statutory !== d.date ? ` <span class="pill warn" title="${esc(d.shifted.join(", "))}">${Number(d.statutory.slice(8))}일이 휴일이라 순연</span>` : "";
+  return `<li class="dl"><span class="dd">${Number(d.date.slice(5, 7))}.${Number(d.date.slice(8))} (${wd})</span>
+    <span>${esc(d.name)} <span class="faint">${esc(d.period)}</span>${shifted}${d.verified ? "" : ` <span class="pill red" title="${esc(d.note || "")}">근거 확인 필요</span>`}</span>
+    <a class="faint cite" href="?q=${encodeURIComponent(`${d.law} ${d.article}`)}">${esc(d.law)} ${esc(d.article.replace(/(제\d+조(?:의\d+)?).*/, "$1"))}</a></li>`;
+}
+
+// 계산기가 늘어도 전역 메뉴는 하나만 유지한다. 예전 개별 계산 주소는 그대로 열린다.
+const CALCULATORS = [
+  {view:'calc',name:'양도소득세',description:'부동산·분양권·조합원입주권의 양도소득세를 계산합니다.'},
+  {view:'gift',name:'증여세',description:'공제와 종전 증여를 반영하고 신고기한을 확인합니다.'},
+  {view:'acq',name:'취득세',description:'취득세·지방교육세·농어촌특별세를 계산합니다.'},
+  {view:'dividend',name:'의제배당',description:'감자·청산·이익잉여금 자본전입의 의제배당과 일반 원천징수세액을 계산합니다.'},
+  {view:'compare',name:'경우 비교',description:'매매·증여 등 여러 조건의 계산 결과를 나란히 봅니다.'},
+];
+// 선택만으로는 옮기지 않는다 — 닫힌 select에서 방향키마다 change가 나서 입력 중인 폼을 잃는다. '이동' 단추(Enter)로만 간다.
+function calculatorNav(view) {
+  return `<nav class="calc-picker" aria-label="계산기 이동"><a href="?view=calculators">← 계산기 전체</a><form onsubmit="event.preventDefault(); location.href='?view='+encodeURIComponent(this.elements.view.value)"><label>계산기 선택 <select name="view">${CALCULATORS.map(c=>`<option value="${c.view}" ${view===c.view?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><button class="btn-soft">이동</button></form></nav>`;
+}
+function calculatorCards(query='') {
+  const q=query.replace(/\s/g,'');
+  const items=CALCULATORS.filter(c=>(c.name+c.description).replace(/\s/g,'').includes(q));
+  return items.length?items.map(c=>`<a class="calc-choice" href="?view=${c.view}"><strong>${esc(c.name)}</strong><p>${esc(c.description)}</p><span>계산기 열기 →</span></a>`).join(''):'<p class="intro">찾는 계산기가 없습니다. 다른 이름이나 세목으로 찾아보세요.</p>';
+}
+function renderCalculators() {
+  document.title='계산기 - 세법 검색';
+  $app.innerHTML=`${topBar('')}<main class="wrap"><div class="card head"><h2>계산기</h2><div class="meta">필요한 계산기를 선택하세요. 각 계산기에서 지원 범위와 적용 기준을 확인할 수 있습니다.</div></div><input id="calculatorFilter" class="calc-find" type="search" aria-label="계산기 찾기" placeholder="계산기 찾기 · 예: 의제배당, 증여"><div id="calculatorCards" class="calc-catalog" aria-live="polite">${calculatorCards()}</div></main>`;
+  document.getElementById('calculatorFilter').oninput=e=>{document.getElementById('calculatorCards').innerHTML=calculatorCards(e.target.value);};
+}
+
+function dividendQuery(f) {
+  const q=new URLSearchParams(new FormData(f));
+  for(const k of [...q.keys()])if(k.startsWith('lot_'))q.delete(k);
+  if(f.elements.basisMethod.value==='average'&&f.elements.event.value!=='capitalization'){
+    const lots=[...f.querySelectorAll('.dividend-lot')].map(row=>({date:row.querySelector('[data-lot="date"]').value,shares:row.querySelector('[data-lot="shares"]').value===''?null:Number(row.querySelector('[data-lot="shares"]').value),amount:row.querySelector('[data-lot="amount"]').value===''?null:Number(row.querySelector('[data-lot="amount"]').value)}));
+    q.set('acquisitionLots',JSON.stringify(lots));
+  }
+  if(f.elements.basisMethod.value==='history'&&f.elements.event.value!=='capitalization')q.set('shareHistory',JSON.stringify(DividendHistoryUI.query()));
+  if(q.get('bookGain')==='')q.delete('bookGain');
+  return q;
+}
+function dividendScope(v) {
+  if(v.shareholder==='nonresident'||v.domesticIssuer==='0')return '비거주자·외국법인 또는 외국법인이 지급하는 거래는 조세조약·환산 기준 등을 별도로 검토해야 합니다.';
+  const events={merger:'합병계약서·교부 주식/금전 명세·종전 취득가액과 적격 요건부터 확인해 주세요.',split:'분할계획서·교부대가·소각되는 주식과 취득가액 배분을 확인해 주세요.',reserve_reduction:'자본준비금 감액배당은 감자와 다릅니다. 준비금의 원천과 취득가액 조정을 먼저 검토해 주세요.',sale:'매매계약서·자기주식 취득/소각 결의·대금 흐름을 확인해 주세요. 단순 매매인지 소각 절차인지 자동 판정하지 않습니다.',conversion:'조직변경은 청산과 구별해야 합니다. 조직변경의 근거 법률을 먼저 확인해 주세요.'};
+  if(events[v.event])return events[v.event];
+  if(v.event==='capitalization'){
+    if(v.capitalizationType==='stock_dividend')return '상법상 주식배당은 발행금액과 수입시기 규정이 다릅니다. 이번 자본전입 계산에 넣지 않습니다.';
+    if(v.capitalSource&&v.capitalSource!=='earnings')return '자본준비금·재평가적립금·혼합 재원은 재원별 과세 여부와 자기주식 관련 지분 증가를 나누어 검토해야 합니다. 재원 명세를 준비해 주세요.';
+    if(v.shareholder==='corporate'&&v.corporateKind&&v.corporateKind!=='ordinary')return '투자회사등의 주식가액 0원 평가 특례 여부부터 확인해 주세요. 일반 법인 계산을 적용하지 않습니다.';
+    return '';
+  }
+  if(v.basisMethod==='history'){if(v.event!=='redemption')return '취득·변동 내역 계산은 자본 감소에 따른 감자만 지원합니다.';if(!['ordinary','bonus'].includes(v.basisReview))return '일반 매입·출자 또는 지원하는 무상주 이력인지 확인해 주세요.';if(v.shareKind==='no_par')return '이력 계산은 액면주식만 지원합니다.';if(v.shareholder==='corporate'&&v.corporateKind&&v.corporateKind!=='ordinary')return '일반 내국법인만 지원합니다.';return '';}
+  const reviews={bonus:'무상주 배정 결의서·재원·배정일과 이후 양도 내역으로 2년 이내 단기소각 여부를 확인해 주세요.',gift_inheritance:'증여·상속 신고서와 평가자료, 이후 매입·소각 결의 및 대금 흐름을 확인해 주세요. 증여 후 소각은 거래 실질 검토가 필요합니다.',option:'주식매수선택권 약정·행사일·행사 당시 시가·벤처기업 특례 적용 내역을 확인해 주세요.',reorganization:'합병·분할로 교부받은 주식·금전 명세와 종전 취득가액 및 적격 여부를 확인해 주세요.'};
+  if(reviews[v.basisReview])return reviews[v.basisReview];
+  if(v.basisMethod!=='direct'&&v.shareholder==='corporate')return '법인은 신고한 유가증권 평가방법과 세무조정을 확인한 금액을 직접 입력해 주세요. 개인의 총평균·액면 대체 규정을 그대로 적용하지 않습니다.';
+  if(v.basisMethod==='average'&&v.event==='liquidation')return '총평균 보조는 개인의 감자·소각만 지원합니다. 청산은 전체 보유분의 확인된 취득가액을 직접 입력해 주세요.';
+  if(v.basisReview==='unknown'&&v.basisMethod!=='par')return '취득가액이 불분명하면 0을 입력하지 마세요. 개인은 아래 계산 방식에서 액면가액 적용을 선택하고 요건을 확인할 수 있습니다.';
+  if(v.basisMethod==='par'&&v.basisReview==='ordinary')return '실제 취득가액을 알 때는 액면가액으로 대체하지 않습니다. 취득가액이 불분명한 경우에만 사용할 수 있습니다.';
+  return '';
+}
+function renderDividend() {
+  if(new URLSearchParams(location.search).get('mode')==='batch'){
+    document.title='주주별 의제배당 계산 - 세법 검색';
+    $app.innerHTML=`${topBar('')}<main class="wrap">${calculatorNav('dividend')}<p><a href="?view=dividend">← 1인 계산</a></p><div id="dividendBatchMount"></div></main>`;
+    DividendBatchUI.render(document.getElementById('dividendBatchMount'));return;
+  }
+  document.title='의제배당 계산 - 세법 검색';
+  const p=new URLSearchParams(location.search),val=k=>k==='withholdingTreatment'?(p.get(k)??(p.has('cash')||p.has('receivedShares')?'skip':'standard')):k==='basisMethod'?(p.get(k)??'direct'):k==='domesticIssuer'?({'true':'1','false':'0'}[p.get(k)]??p.get(k)??''):p.get(k)||'';
+  const select=(key,label,options)=>`<label class="cf"><span>${label}</span><select name="${key}" required><option value="">선택하세요</option>${options.map(([v,t])=>`<option value="${v}" ${val(key)===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+  const amount=(key,label,help,min=0)=>`<label class="cf"><span id="${key}Label">${label}</span><input name="${key}" type="number" min="${min}" step="1" inputmode="numeric" required value="${esc(val(key))}" placeholder="${min?'주식 수·가액 확인':'없으면 0'}"><small id="${key}Help">${help}</small></label>`;
+  $app.innerHTML=`${topBar('')}<main class="wrap">${calculatorNav('dividend')}<div class="card head"><h2>의제배당 계산</h2><p><a href="?view=dividend&mode=batch">여러 주주 한꺼번에 계산 · 명세서 만들기 →</a></p><div class="meta">감자·소각, 청산, 이익잉여금 자본전입 · 2025년 이후 확정된 거래</div><p class="intro">거래와 취득 내역을 확인하면 의제배당 금액·산식·근거를 정리합니다. 일반 과세 조건을 확인하면 원천징수세액도 이어서 계산합니다. 최종 종합소득세·법인세는 별도입니다.</p></div>
+    <details class="note" style="margin-top:12px"><summary>입력 전에 준비할 자료</summary><p>감자·소각은 계약서와 결의서, 주주명부, 주식 취득·변동 내역을 준비하세요. 청산은 중간 분배를 포함한 최종 분배계산서가 필요합니다. 자본전입은 재원 명세와 신주배정표를 확인하세요.</p><p>자기주식 매매·증여 후 소각은 거래 실질을 먼저 판단해야 합니다. 모든 무상증자가 같은 방식으로 과세되는 것도 아닙니다.</p></details>
+    <form id="dividendForm" class="card calc">
+    ${select('shareholder','배당을 받는 주주',[['individual','개인 · 국내 거주자'],['corporate','내국법인'],['nonresident','비거주자·외국법인 · 별도 검토']])}
+    ${select('domesticIssuer','대가·주식을 지급하는 법인',[['1','내국법인'],['0','외국법인 · 별도 검토']])}
+    ${select('event','거래 구분',[['redemption','감자·주식 소각'],['liquidation','해산에 따른 잔여재산 분배'],['capitalization','무상증자·자본전입'],['merger','합병 · 별도 검토'],['split','분할 · 별도 검토'],['reserve_reduction','자본준비금 감액배당 · 별도 검토'],['sale','자기주식 매매 · 실질 확인 필요'],['conversion','조직변경 · 별도 검토']])}
+    <label class="cf"><span>의제배당 귀속일</span><input name="incomeDate" type="date" min="2025-01-01" required value="${esc(val('incomeDate'))}"><small id="dividendDateHelp"></small></label>
+    <div id="dividendBase" class="full dividend-fields">
+      ${select('basisReview','보유 주식의 취득 이력',[['ordinary','매입·출자분 · 취득가액 확인'],['unknown','자료 확인 후에도 취득가액 불분명'],['gift_inheritance','증여·상속받은 주식 포함'],['bonus','무상주·자본전입 주식 포함'],['option','주식매수선택권 행사분 포함'],['reorganization','합병·분할 취득분 포함']])}
+      ${select('basisMethod','취득가액 계산 방식',[['direct','확인한 금액 직접 입력'],['average','개인 · 취득 내역으로 총평균 계산'],['par','개인 · 취득가액 불분명 시 액면가액 적용'],['history','취득·무상주·양도 내역으로 계산']])}
+      ${amount('cash','현금 대가(원)','해당 주주가 받는 세금 공제 전 금액입니다.')}
+      ${amount('propertyValue','금전 외 재산 평가액(원)','없으면 0. 있으면 법령상 평가액을 확인해 입력하세요.')}
+    </div>
+    <div id="dividendDirect" class="full dividend-fields">${amount('taxBasis','소각·감소 대상분의 세무상 취득가액(원)','전체 주식의 매입금액을 그대로 입력하지 마세요.')}</div>
+    <div id="dividendAverage" class="full"><p class="intro">취득 내역을 빠짐없이 적으세요. 주당 가격이 아닌 <b>그때 취득한 주식 전체의 취득금액</b>입니다.</p><div id="dividendLots"></div><button type="button" class="btn-soft" id="dividendAddLot">취득 내역 추가</button><small> 최대 50건</small></div>
+    ${DividendHistoryUI.template(p)}
+    <div id="dividendAffected" class="full dividend-fields">${amount('affectedShares','소각·감소 대상 주식 수(주)','청산은 전체 보유 주식 수를 입력합니다.',1)}</div>
+    <div id="dividendCapital" class="full dividend-fields">
+      ${select('capitalizationType','결의서상 거래 방식',[['reserve','잉여금의 자본전입'],['stock_dividend','상법상 주식배당 · 별도 검토']])}
+      ${select('capitalSource','자본에 전입하는 재원',[['earnings','이익잉여금만 전입'],['capital_reserve','자본준비금'],['revaluation','재평가적립금'],['mixed','둘 이상의 재원 혼합'],['unknown','아직 확인하지 못함']])}
+      ${amount('receivedShares','본인에게 배정되는 신주 수(주)','회사 전체의 발행 수와 구분하세요.',1)}
+    </div>
+    <div id="dividendCorporate" class="full dividend-fields">${select('corporateKind','배당을 받는 법인의 종류',[['ordinary','일반 내국법인 · 아래 투자회사등 아님'],['investment','법인세법 51조의2①2호 투자회사등'],['unknown','확인 필요']])}</div>
+    <div id="dividendShareKind" class="full dividend-fields">${select('shareKind','주식 구분',[['par','액면주식'],['no_par','무액면주식']])}</div>
+    <div id="dividendPar" class="full dividend-fields">${amount('parValue','1주당 액면가액(원)','시가·매수가격과 다릅니다. 정관·등기사항으로 확인하세요.',1)}</div>
+    <div id="dividendNoParBasis" class="full dividend-fields">
+      <label class="cf"><span>대상 주식의 취득일</span><input name="acquiredOn" type="date" required value="${esc(val('acquiredOn'))}"><small>같은 날 취득한 한 묶음만 계산합니다.</small></label>
+      ${amount('capitalAtAcquisition','취득일 당시 회사 자본금(원)','현재 자본금이나 순자산을 넣지 마세요.',1)}
+      ${amount('issuedSharesAtAcquisition','취득일 당시 발행주식총수(주)','취득일의 회사 전체 발행 수입니다.',1)}
+    </div>
+    <div id="dividendNoParCapital" class="full dividend-fields">
+      ${amount('capitalTransferred','이번에 자본금에 전입한 금액(원)','이번 이익잉여금 전입액만 입력하세요.',1)}
+      ${amount('totalNewShares','이번 신규발행 주식 총수(주)','본인 배정 수가 아닌 회사 전체 신규 발행 수입니다.',1)}
+    </div>
+    <div class="full dividend-fields">
+      ${select('withholdingTreatment','원천징수 계산',[['standard','일반 원천징수까지 계산'],['special','비실명·감면·신탁 등 별도 검토'],['skip','의제배당 금액만 계산']])}
+    </div>
+    <div id="dividendWithholding" class="full dividend-fields">
+      ${select('withholdingSettlement','이번 원천징수 정산 조건',[['single','한 명의 이번 의제배당 전액 · 한 건 정산'],['prior','이미 원천징수하거나 확정신고한 금액 있음'],['split','분할 지급·분할 징수'],['company_borne','회사가 주주의 세금을 부담'],['unknown','확인 필요']])}
+      <label class="confirm full"><input name="withholdingConfirmed" type="checkbox" value="1" required ${['1','true'].includes(val('withholdingConfirmed'))?'checked':''}><span id="dividendWithholdingText"></span></label>
+    </div>
+    <div id="dividendScope" class="full note" role="status" hidden></div>
+    <div id="dividendSpecial" class="full"><label class="confirm"><input name="specialFactsConfirmed" type="checkbox" value="1" required ${['1','true'].includes(val('specialFactsConfirmed'))?'checked':''}><span id="dividendSpecialText"></span></label></div>
+    <div class="full"><label class="confirm"><input name="factsConfirmed" type="checkbox" value="1" required ${['1','true'].includes(val('factsConfirmed'))?'checked':''}><span>계약·결의서와 증빙자료로 거래 구분, 귀속일, 입력 수량과 금액을 확인했습니다.</span></label></div>
+    <div class="actions"><button id="dividendSubmit" class="btn-soft">계산하기</button> <select id="dividendExampleKind" aria-label="가상 예시 선택"><option value="direct">기본 감자 예시</option><option value="average">취득 내역 예시</option><option value="par">취득가액 불분명 예시</option><option value="capital">자본전입 예시</option><option value="history1">무상주 감자 · 2년 경과</option><option value="history2">무상주 감자 · 2년 이내</option><option value="history3">무상주 감자 · 중간 매각</option><option value="history_person">같은 감자 · 개인 주주</option></select> <button type="button" id="dividendExample" class="btn-soft">예시 채우기</button></div>
+    </form><div id="dividendOut" aria-live="polite"></div></main>`;
+  const f=document.getElementById('dividendForm');
+  let lotId=0;
+  function addLot(lot={}){
+    if(f.querySelectorAll('.dividend-lot').length>=50)return;
+    const id=++lotId,row=document.createElement('div');row.className='dividend-lot';
+    row.innerHTML=`<label class="cf"><span>취득일</span><input data-lot="date" name="lot_date_${id}" aria-label="취득일 ${id}" type="date" required value="${esc(lot.date||'')}"></label><label class="cf"><span>주식 수(주)</span><input data-lot="shares" name="lot_shares_${id}" aria-label="주식 수 ${id}" type="number" min="1" step="1" required value="${esc(lot.shares??'')}"></label><label class="cf"><span>취득금액 합계(원)</span><input data-lot="amount" name="lot_amount_${id}" aria-label="취득금액 ${id}" type="number" min="0" step="1" required value="${esc(lot.amount??'')}"></label><button type="button" class="btn-soft" aria-label="취득 내역 ${id} 삭제">삭제</button>`;
+    row.querySelector('button').onclick=()=>{row.remove();invalidate();sync();};document.getElementById('dividendLots').append(row);
+  }
+  let lots;try{lots=JSON.parse(p.get('acquisitionLots')||'null');}catch{};
+  if(Array.isArray(lots)&&lots.length)lots.slice(0,50).forEach(l=>addLot(l&&typeof l==='object'?l:{}));else addLot();
+  const historyUI=DividendHistoryUI.mount(p,()=>{invalidate();sync();});
+  function group(id,visible){const el=document.getElementById(id);el.hidden=!visible;el.querySelectorAll('input,select,button').forEach(c=>c.disabled=!visible);}
+  function invalidate(){f.elements.factsConfirmed.checked=false;f.elements.specialFactsConfirmed.checked=false;f.elements.withholdingConfirmed.checked=false;document.getElementById('dividendOut').innerHTML='';}
+  function sync(){
+    const event=f.elements.event.value,capital=event==='capitalization',liquidation=event==='liquidation',corporate=f.elements.shareholder.value==='corporate',method=f.elements.basisMethod.value,shareKind=f.elements.shareKind.value;
+    group('dividendWithholding',f.elements.withholdingTreatment.value==='standard');
+    f.elements.withholdingConfirmed.required=f.elements.withholdingSettlement.value==='single';
+    f.elements.withholdingConfirmed.closest('label').hidden=f.elements.withholdingSettlement.value!=='single';
+    document.getElementById('dividendWithholdingText').textContent=corporate?'신탁·조합 등을 통한 배분이 아닌 직접 내국법인 주주이며, 기징수·기신고·분할 정산·회사 대납이 없음을 확인했습니다.':'실지명의가 확인된 직접 주주의 일반 과세 의제배당입니다. 비과세·감면·조세특례·외국납부세액 공제와 기징수·기신고·분할 정산·회사 대납이 없음을 확인했습니다.';
+    group('dividendBase',!capital);group('dividendDirect',!capital&&method==='direct');group('dividendAverage',!capital&&method==='average');group('dividendAffected',!capital&&['average','par','history'].includes(method));
+    group('dividendHistory',!capital&&method==='history');group('dividendHistoryCorporate',!capital&&method==='history'&&corporate);historyUI.sync();
+    group('dividendCapital',capital);group('dividendCorporate',(capital||method==='history')&&corporate);group('dividendShareKind',capital||['par','history'].includes(method));group('dividendPar',(capital||['par','history'].includes(method))&&shareKind==='par');group('dividendNoParBasis',!capital&&method==='par'&&shareKind==='no_par');group('dividendNoParCapital',capital&&shareKind==='no_par');group('dividendSpecial',capital||method!=='direct');
+    document.getElementById('dividendDateHelp').textContent=capital?'원칙적으로 자본전입 결정·결의일. 이사회 결의이면 상법 제461조제3항의 날을 확인하세요.':liquidation?'잔여재산 가액 확정일입니다. 입금일이나 해산등기일을 그대로 넣지 마세요.':corporate?'원칙적으로 소각·감자 결의일. 결의일 주주와 상법상 기준일 주주가 다르면 기준일 예외를 확인하세요.':'원칙적으로 소각·감자 결정일. 입금일과 다를 수 있으며 이사회 결의의 기준일 규정도 확인하세요.';
+    document.getElementById('cashLabel').textContent=liquidation?'최종 현금 분배총액(원)':'현금 대가(원)';document.getElementById('cashHelp').textContent=liquidation?'이미 받은 중간 분배를 포함한 본인의 최종 현금 총액입니다.':'해당 주주가 받는 세금 공제 전 금액입니다.';
+    document.getElementById('taxBasisLabel').textContent=liquidation?'전체 보유분의 세무상 취득가액(원)':'소각·감소 대상분의 세무상 취득가액(원)';document.getElementById('taxBasisHelp').textContent=liquidation?'전체 보유 주식의 세무상 취득가액을 확인하세요.':'전체 보유분이 아닌 이번 소각·감소분의 취득가액입니다.';
+    document.getElementById('propertyValueHelp').textContent=liquidation?'중간 분배를 포함한 현물 평가액 합계. 없으면 0을 입력하세요.':'없으면 0. 있으면 법령상 평가액을 확인해 입력하세요.';
+    document.getElementById('affectedSharesLabel').textContent=liquidation?'전체 보유 주식 수(주)':'소각·감소 대상 주식 수(주)';document.getElementById('affectedSharesHelp').textContent=liquidation?'청산으로 잔여재산을 분배받는 본인의 전체 주식 수입니다.':'이번에 소각·감소되는 본인의 주식 수입니다.';
+    document.getElementById('dividendSpecialText').textContent=method==='history'&&!capital?'같은 종류 주식의 전체 이력이고 액면가액 변동이 없으며, 자본 감소에 따른 감자입니다. 무상주는 2024년 이후 이익준비금 또는 일반 발행초과금 재원으로 지분비례 배정되었고 자기주식·혼합/특수 재원은 없습니다. 개인은 매매·단기투자 사업자가 아니며, 법인은 전기 세무조정이 반영되어 있고 다른 평가 조정은 없음을 확인했습니다.':capital?'이익잉여금만 자본에 전입하며, 회사가 자기주식을 보유하지 않고 같은 종류의 주식을 기존 지분에 비례해 배정하는 것을 확인했습니다.':method==='average'?'매매·단기투자 사업자가 아닌 개인의 같은 종류 주식입니다. 모든 매입·출자 내역을 적었고, 중간 양도·증여·감자·무상주 등 수량이나 취득가액의 변동이 없음을 확인했습니다.':'자료를 확인해도 취득가액이 불분명하며, 무상주·증여·상속·옵션·합병·분할 등 취득가액 특례가 없음을 확인했습니다. 무액면은 취득일과 당시 자본금·발행총수가 같은 묶음입니다.';
+    const v=Object.fromEntries([...f.elements].filter(e=>e.name).map(e=>[e.name,e.value])),reason=dividendScope(v),n=document.getElementById('dividendScope');n.hidden=!reason;n.textContent=reason;document.getElementById('dividendSubmit').disabled=!!reason;
+    document.getElementById('dividendAddLot').disabled=capital||method!=='average'||f.querySelectorAll('.dividend-lot').length>=50;
+  }
+  f.oninput=e=>{if(!['factsConfirmed','specialFactsConfirmed','withholdingConfirmed'].includes(e.target.name))invalidate();else document.getElementById('dividendOut').innerHTML='';sync();};
+  f.onchange=sync;
+  document.getElementById('dividendAddLot').onclick=()=>{addLot();invalidate();sync();};
+  document.getElementById('dividendExample').onclick=()=>{
+    const kind=document.getElementById('dividendExampleKind').value;
+    const sample={withholdingTreatment:'standard',withholdingSettlement:'single',shareholder:'individual',domesticIssuer:'1',event:'redemption',basisReview:'ordinary',basisMethod:'direct',incomeDate:'2025-07-01',cash:'150000000',propertyValue:'0',taxBasis:'100000000',...(kind==='average'?{basisMethod:'average',cash:'5400000',affectedShares:'300'}:kind==='par'?{basisMethod:'par',basisReview:'unknown',cash:'3000000',shareKind:'par',affectedShares:'200',parValue:'5000'}:kind==='capital'?{event:'capitalization',capitalizationType:'reserve',capitalSource:'earnings',shareKind:'par',receivedShares:'1000',parValue:'5000'}:{})};
+    if(kind.startsWith('history'))Object.assign(sample,{basisMethod:'history',basisReview:'bonus',shareholder:kind==='history_person'?'individual':'corporate',corporateKind:'ordinary',valuationMethod:'total_average',shareKind:'par',parValue:'5000',cash:'90000000',affectedShares:'8000',incomeDate:kind==='history1'?'2026-10-01':'2026-07-01',...(kind==='history3'?{bookGain:'26000000'}:{})});
+    for(const el of f.querySelectorAll('input,select'))if(el.name){if(el.type==='checkbox')el.checked=false;else el.value='';}
+    for(const[k,v]of Object.entries(sample))f.elements[k].value=v;
+    document.getElementById('dividendLots').innerHTML='';if(kind==='average'){addLot({date:'2023-01-10',shares:2000,amount:20000000});addLot({date:'2024-06-20',shares:1000,amount:20000000});}else addLot();
+    historyUI.set(kind.startsWith('history')?[{date:'2023-07-10',kind:'purchase',shares:10000,amount:160000000},{date:'2024-01-25',kind:'earnings_bonus',shares:3000},{date:'2024-08-10',kind:'premium_bonus',shares:7000},...(kind==='history3'?[{date:'2025-11-10',kind:'sale',shares:6000}]:[])]:[{}]);
+    invalidate();sync();document.getElementById('dividendOut').innerHTML='<p class="note">가상 예시입니다. 실제 사건의 신고 결과가 아닙니다. 입력 내용과 적용 조건을 확인한 뒤 계산하세요.</p>';
+  };
+  f.onsubmit=e=>{e.preventDefault();const q=dividendQuery(f);q.set('view','dividend');history.replaceState(null,'','?'+q);runDividend(q);};
+  sync();if(p.get('factsConfirmed')&& (p.has('cash')||p.has('receivedShares')))runDividend(p);
+}
+function dividendMemo(r){
+  const kind={redemption:'감자·주식 소각',liquidation:'청산 잔여재산 분배',capitalization:'이익잉여금 자본전입'}[r.input.event]||r.input.event;
+  return [`의제배당 검토 메모 · ${kind}`,`주주: ${r.input.shareholder==='individual'?'국내 거주자 개인':'내국법인'} / 귀속일: ${r.asOf}`,`의제배당 금액: ${won(r.summary.deemedDividend)}원 (납부세액 아님)`,...r.steps.map(s=>`${s.label}: ${won(s.amount)}원 / ${s.formula}`),'적용 근거',...r.cites.map(c=>`${c.cite} — ${c.used}`),...(r.sources||[]).map(s=>`${s.title} ${s.url}`),...(r.history?ActivityUI.historyText(r.history):[]),...(r.withholding?ActivityUI.withholdingText(r.withholding):[]),'적용 조건·한계',...r.notes,...(r.checklist||[]).flatMap(c=>[c.title,...c.items]),`계산기 판: ${r.meta?.calcVersion||'표시 없음'} / 기록 번호: ${r.resultId||'없음'}`].join('\n');
+}
+async function runDividend(q){
+  const out=document.getElementById('dividendOut'),params=new URLSearchParams(q);params.delete('view');
+  const before=dividendQuery(document.getElementById('dividendForm')).toString();out.innerHTML='<div class="loading">계산하는 중…</div>';
+  let r;try{r=await api('/api/calc/dividend?'+params);}catch(e){const current=document.getElementById('dividendForm');if(current&&out.isConnected&&dividendQuery(current).toString()===before)out.innerHTML=`<div class="note">계산하지 못했습니다. ${esc(e.message)}</div>`;return;}
+  const f=document.getElementById('dividendForm');if(!f||!out.isConnected||dividendQuery(f).toString()!==before)return;
+  if(r.status!=='found'){out.innerHTML=missBox(r);return;}
+  const s=r.summary;
+  out.innerHTML=`<div class="card calc-sum"><div class="big total"><span class="lbl">의제배당 금액</span><b>${won(s.deemedDividend)}</b>원</div><div class="meta">귀속일 ${esc(r.asOf)} · 최종 종합소득세·법인세는 별도</div><div style="margin-top:12px"><button type="button" id="dividendCopy" class="btn-soft">검토 메모 복사</button> <a href="/history?category=calc">내 계산 내역 보기</a></div></div>${ActivityUI.historyView(r.history)}${ActivityUI.withholdingView(r.withholding)}<div class="card dividend-table" style="margin-top:12px"><table class="calc-t"><thead><tr><th>항목</th><th>금액(원)</th><th>계산·확인 내용</th></tr></thead><tbody>${r.steps.map(s=>`<tr><td>${esc(s.label)}</td><td class="num">${won(s.amount)}</td><td>${esc(s.formula)}</td></tr>`).join('')}</tbody></table></div><details class="note" style="margin-top:12px"><summary>적용한 조건과 계산 범위</summary>${r.notes.map(n=>'<p>'+esc(n)+'</p>').join('')}</details><p class="intro" style="margin-top:14px">적용 근거 — 귀속일·각 취득일 시행본</p><ul class="list">${r.cites.map(c=>`<li class="item"><a href="?q=${encodeURIComponent(c.law+' '+c.article+' '+(c.asOf||r.asOf))}">${esc(c.cite)}</a><span class="faint"> — ${esc(c.used)}</span></li>`).join('')}${(r.sources||[]).map(s=>`<li class="item">${ActivityUI.sourceLink(s.title,s.url)}<span class="faint"> — ${esc(s.used)}</span></li>`).join('')}</ul>${(r.checklist||[]).map(c=>`<details class="note" style="margin-top:12px" open><summary>${esc(c.title)}</summary><ul>${c.items.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul></details>`).join('')}${feedbackBox('calc',r.resultId,r.meta&&r.meta.inputHash)}${noticeBox()}`;
+  document.getElementById('dividendCopy').onclick=()=>copy(dividendMemo(r));
+}
+
+// ── 계산기: 양도소득세(/api/calc/cgt). 값은 주소에 남겨 다시 열어도 그대로. 판단(1세대1주택 · 중과 · 비사업용)은 사람이 고른다 ──
+const CALC_FIELDS = [
+  ["asset", "자산 종류", "select", [["house", "주택(딸린 토지 포함)"], ["membership", "조합원입주권(원조합원 · 청산금 납부)"], ["presale", "분양권(2021.6.1. 이후 양도)"], ["land", "토지 · 건물"]]],
+  ["transferDate", "양도일(기준일)", "date"], ["acquisitionDate", "취득일(입주권은 종전 주택 · 토지)", "date"],
+  ["transferPrice", "양도가액(원)", "number"], ["acquisitionPrice", "실지 취득가액(원) — 확인할 수 없으면 아래 기준시가 두 항목을 입력하세요", "number"],
+  ["standardAtAcquisition", "환산용 · 취득 당시 기준시가(원)", "number"], ["standardAtTransfer", "환산용 · 양도 당시 기준시가(원, 입주권은 인가일 당시)", "number"],
+  ["expenses", "필요경비 — 자본적지출 · 양도비(원)", "number"], ["residenceYears", "보유기간 중 거주기간(년)", "number"],
+  ["oneHouse", "1세대 1주택 비과세 요건을 확인한 경우 선택", "check"],
+  ["heavy", "조정대상지역 다주택 중과(유예 · 제외 판단 뒤)", "select", [["none", "해당 없음"], ["two", "1세대 2주택(+20%p)"], ["three", "1세대 3주택 이상(+30%p)"]]],
+  ["nonBusinessLand", "비사업용 토지(토지 · 건물만)", "check"], ["unregistered", "미등기양도자산", "check"], ["basicDeductionUsed", "해당 연도 양도소득 기본공제를 이미 적용함", "check"],
+  ["approvalDate", "입주권 · 관리처분계획인가일", "date"], ["valuation", "입주권 · 종전자산 평가액(권리가액, 원)", "number"], ["paidIn", "입주권 · 납부한 청산금(분담금, 원)", "number"], ["postExpenses", "입주권 · 인가 후 양도비(원)", "number"],
+];
+// ── 계산기 폼 공용: 종전 주소 · 책갈피의 참/거짓 표기를 서버(booleanInput)와 같은 뜻으로 그린다 ──
+// 체크 칸은 '1' · 'true' · 'on'만 체크(폼은 value="1"로 보낸다). 'false' · '0'은 서버가 거짓으로 계산하므로 체크로 그리면 화면과 결과가 어긋난다.
+const isOn = (v) => ["1", "true", "on"].includes(String(v ?? "").trim().toLowerCase());
+// 해당/해당 없음 select(값 'true' · 'false')는 옛 체크박스 주소의 '1' · '0'도 같은 선택지로 읽는다. 그 밖의 select('1' · '0'이 선택지인 수도권 등)는 그대로.
+const boolOption = (v, opts) => (opts.some(([o]) => o === "true") ? ({ "1": "true", "0": "false", on: "true", off: "false" }[String(v ?? "").trim().toLowerCase()] ?? v) : v);
+function selectField(k, label, opts, val, hint = "") { const cur = boolOption(val(k), opts); return `<label class="cf"><span>${esc(label)}</span><select name="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${hint}</label>`; }
+function checkField(k, label, val) { return `<label class="cf ck"><input type="checkbox" name="${k}" value="1" ${isOn(val(k)) ? "checked" : ""}><span>${esc(label)}</span></label>`; }
+// 계산 요청은 늘 그려진 폼에서 만든다(주소를 그대로 보내지 않는다) — 화면에 보이는 선택과 계산 입력이 같아야 한다.
+function formQuery($f, view) { const q = new URLSearchParams({ view }); for (const [k, v] of new FormData($f)) if (String(v).trim()) q.set(k, String(v).trim()); return q; }
+
+function renderCalc() {
+  document.title = "양도소득세 계산 - 세법 검색";
+  const p = new URLSearchParams(location.search);
+  const val = (k) => p.get(k) || "";
+  const numAttr = 'min="0" step="1" inputmode="numeric"';
+  const field = ([k, label, type, opts]) => {
+    if (type === "select") return selectField(k, label, opts, val);
+    if (type === "check") return checkField(k, label, val);
+    return `<label class="cf"><span>${label}</span><input type="${type}" name="${k}" value="${esc(val(k))}" ${type === "number" ? numAttr : ""}></label>`;
+  };
+  $app.innerHTML = `${topBar("")}<main class="wrap">
+    ${calculatorNav('calc')}
+    <div class="card head"><h2>양도소득세 계산 <span class="sub">양도일 시행본의 세율표 · 공제표를 조문에서 읽어 계산</span></h2>
+      <div class="meta">1세대1주택 · 중과 대상 · 비사업용 · 거주기간 같은 판단은 입력값입니다. 감면 · 농어촌특별세 · 가산세 · 상속 · 증여 기산일 특례는 계산하지 않습니다. 2010년 이후 양도만.</div></div>
+    <form id="calcForm" class="card calc">${CALC_FIELDS.map(field).join("")}<div class="actions"><button class="btn-soft">계산</button></div></form>
+    <div id="calcOut"></div></main>`;
+  const $f = $app.querySelector("#calcForm");
+  $f.onsubmit = (e) => {
+    e.preventDefault();
+    const q = formQuery($f, "calc");
+    history.replaceState(null, "", "?" + q.toString());
+    runCalc(q);
+  };
+  if (val("transferPrice")) runCalc(formQuery($f, "calc"));
+}
+async function runCalc(q) {
+  const $o = $app.querySelector("#calcOut");
+  $o.innerHTML = `<div class="loading">계산하는 중…</div>`;
+  const params = new URLSearchParams(q);
+  params.delete("view");
+  let r;
+  try { r = await api(`/api/calc/cgt?${params}`); } catch (e) { $o.innerHTML = `<div class="note">계산하지 못했습니다. ${esc(e.message)}</div>`; return; }
+  if (r.status !== "found") { $o.innerHTML = missBox(r); return; }
+  const s = r.summary;
+  const isYears = (k) => k === "holding" || k === "holdingBefore";
+  const rows = r.steps.map((x) => `<tr><td>${esc(x.label)}</td><td class="num">${isYears(x.key) ? esc(String(x.amount)) + "년" : won(x.amount)}</td><td class="f">${esc(x.formula)}</td><td class="c">${x.cite ? esc(x.cite) : ""}</td></tr>`).join("");
+  $o.innerHTML = `<div class="card calc-sum"><div class="big"><span class="lbl">양도소득세</span><b>${won(s.tax)}</b>원</div><div class="big"><span class="lbl">지방소득세</span><b>${won(s.localTax)}</b>원</div><div class="big total"><span class="lbl">합계</span><b>${won(s.total)}</b>원</div>
+      <div class="meta">${s.exempt ? "1세대1주택 전부 비과세" : "세율: " + esc(s.rateLabel)} · 보유 ${s.holdingYears}년 · 기준일(양도일) ${esc(r.asOf)}</div></div>
+    <div class="card" style="margin-top:12px"><table class="calc-t"><thead><tr><th>항목</th><th>금액(원)</th><th>식</th><th>근거</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="intro" style="margin-top:14px">근거 조문 — 누르면 그 시행본으로 엽니다</p><ul class="list">${r.cites.map((c) => `<li class="item"><a href="?q=${encodeURIComponent(c.law + " " + c.article + " " + r.asOf)}">${esc(c.cite)}</a> <span class="faint">— ${esc(c.used)}</span></li>`).join("")}</ul>
+    <div class="note" style="margin-top:12px">${r.notes.map((n) => "※ " + esc(n)).join("<br>")}</div>${feedbackBox("calc", r.resultId, r.meta && r.meta.inputHash)}${noticeBox()}`;
+}
+
+// ── 계산기: 증여세(/api/calc/gift) ──
+const GIFT_FIELDS = [
+  ["giftDate", "증여일(기준일)", "date"], ["value", "증여재산가액(원, 평가가 끝난 값)", "number"],
+  ["relation", "증여자와의 관계(받는 사람 기준)", "select", [["ascendant", "직계존속(부모 · 조부모)"], ["descendant", "직계비속(자녀 · 손자녀)"], ["spouse", "배우자"], ["other", "그 밖의 친족(증여일의 법정 범위 확인)"], ["none", "타인"]]],
+  ["debt", "인수 채무 중 인정되는 금액(부담부증여, 원)", "number"],
+  ["recipientMinor", "수증자가 미성년자", "check"], ["generationSkip", "세대생략(수증자가 자녀가 아닌 직계비속)", "check"], ["recipientNonResident", "수증자가 비거주자", "check"],
+  ["priorGiftsValue", "10년 내 같은 사람에게서 받은 증여재산가액 합계(원)", "number"], ["priorGiftsTax", "종전 증여의 공제 대상 산출세액(중복 제외, 원)", "number"],
+  ["priorGiftsDeduction", "합산하는 종전 증여에 적용된 기본공제(원 · 전체 기사용 공제에 포함된 금액)", "number"],
+  ["priorGiftsTaxBase", "합산하는 종전 증여의 과세표준(납부세액공제 한도용, 원)", "number"],
+  ["deductionUsed", "10년 내 이미 받은 증여재산공제(원)", "number"], ["marriageBirthDeduction", "혼인 · 출산 공제 적용액(원, 2024년 이후)", "number"],
+  ["appraisalFee", "감정평가 수수료(원)", "number"], ["installmentYears", "연부연납 희망 기간(년, 최장 5)", "number"],
+  ["filedLate", "신고기한을 넘겨 신고(신고세액공제 없음)", "check"],
+];
+function renderGift() {
+  document.title = "증여세 계산 - 세법 검색";
+  const p = new URLSearchParams(location.search);
+  const val = (k) => p.get(k) || "";
+  const numAttr = 'min="0" step="1" inputmode="numeric"';
+  const field = ([k, label, type, opts]) => {
+    if (type === "select") return selectField(k, label, opts, val);
+    if (type === "check") return checkField(k, label, val);
+    return `<label class="cf"><span>${label}</span><input type="${type}" name="${k}" value="${esc(val(k))}" ${type === "number" ? numAttr : ""}></label>`;
+  };
+  $app.innerHTML = `${topBar("")}<main class="wrap">
+    ${calculatorNav('gift')}
+    <div class="card head"><h2>증여세 계산 <span class="sub">증여일 시행본의 공제액 · 세율표 · 할증 · 신고세액공제를 조문에서 읽어 계산</span></h2>
+      <div class="meta">재산 평가액 · 인정되는 채무 · 관계 · 세대생략 · 종전 증여는 입력값입니다. 비과세 · 불산입 · 증여의제 · 가업승계 특례 · 가산세는 계산하지 않습니다. 2010년 이후 증여만.</div></div>
+    <form id="giftForm" class="card calc">${GIFT_FIELDS.map(field).join("")}<div class="actions"><button class="btn-soft">계산</button></div></form>
+    <div id="giftOut"></div></main>`;
+  const $f = $app.querySelector("#giftForm");
+  $f.onsubmit = (e) => {
+    e.preventDefault();
+    const q = formQuery($f, "gift");
+    history.replaceState(null, "", "?" + q.toString());
+    runGift(q);
+  };
+  if (val("value")) runGift(formQuery($f, "gift"));
+}
+async function runGift(q) {
+  const $o = $app.querySelector("#giftOut");
+  $o.innerHTML = `<div class="loading">계산하는 중…</div>`;
+  const params = new URLSearchParams(q);
+  params.delete("view");
+  let r;
+  try { r = await api(`/api/calc/gift?${params}`); } catch (e) { $o.innerHTML = `<div class="note">계산하지 못했습니다. ${esc(e.message)}</div>`; return; }
+  if (r.status !== "found") { $o.innerHTML = missBox(r); return; }
+  const s = r.summary;
+  const rows = r.steps.map((x) => `<tr><td>${esc(x.label)}</td><td class="num">${x.key === "deadline" ? "" : won(x.amount)}</td><td class="f">${esc(x.formula)}</td><td class="c">${x.cite ? esc(x.cite) : ""}</td></tr>`).join("");
+  const inst = r.installments ? `<p class="intro" style="margin-top:14px">연부연납 회차표(${r.installments.years}년 · ${r.installments.count}회분 · 가산율 연 ${r.installments.ratePerYear}%)</p>
+    <div class="card"><table class="calc-t"><thead><tr><th>회차</th><th>납부기한</th><th>분할납부 세액</th><th>예상 가산금</th><th>합계</th></tr></thead><tbody>${r.installments.rows.map((x) => `<tr><td>${x.no}</td><td>${esc(x.due)}</td><td class="num">${won(x.principal)}</td><td class="num">${won(x.interest)}</td><td class="num">${won(x.total)}</td></tr>`).join("")}</tbody></table><div class="faint" style="margin-top:6px">※ ${esc(r.installments.note)}</div></div>` : "";
+  $o.innerHTML = `<div class="card calc-sum"><div class="big"><span class="lbl">예상 증여세(입력 조건 기준)</span><b>${won(s.payable)}</b>원</div><div class="big"><span class="lbl">산출세액</span><b>${won(s.tax)}</b>원</div><div class="big"><span class="lbl">신고 · 납부 기한</span><b>${esc(s.deadline)}</b></div>
+      <div class="meta">${s.belowMinimum ? "과세최저한 — 세액 없음" : "과세표준 " + won(s.taxBase) + "원"} · 기준일(증여일) ${esc(r.asOf)}</div></div>
+    <div class="card" style="margin-top:12px"><table class="calc-t"><thead><tr><th>항목</th><th>금액(원)</th><th>식</th><th>근거</th></tr></thead><tbody>${rows}</tbody></table></div>${inst}
+    <p class="intro" style="margin-top:14px">근거 조문 — 누르면 그 시행본으로 엽니다</p><ul class="list">${r.cites.map((c) => `<li class="item"><a href="?q=${encodeURIComponent(c.law + " " + c.article + " " + r.asOf)}">${esc(c.cite)}</a> <span class="faint">— ${esc(c.used)}</span></li>`).join("")}</ul>
+    <div class="note" style="margin-top:12px">${r.notes.map((n) => "※ " + esc(n)).join("<br>")}</div>${feedbackBox("calc", r.resultId, r.meta && r.meta.inputHash)}${noticeBox()}`;
+}
+
+// ── 계산기: 취득세(/api/calc/acq) ──
+const ACQ_FIELDS = [
+  ["acquisitionDate", "취득일(기준일)", "date"],
+  ["cause", "취득 원인", "select", [["purchase", "유상(매매 · 교환 등)"], ["gift", "증여 등 무상(부담부증여 포함)"], ["inheritance", "상속"], ["original", "원시취득(신축 · 정비사업 준공 건물분)"], ["partition", "공유물 분할"]]],
+  ["property", "과세물건", "select", [["house", "주택(건물 + 부속토지)"], ["land", "토지(주택 외 · 입주권 상태의 토지 지분)"], ["building", "건축물(주택 외)"], ["farmland", "농지"]]],
+  ["value", "취득당시가액 = 과세표준(원 · 유상 사실상취득가격 · 무상 시가인정액 · 상속 시가표준액)", "number"],
+  ["exclusiveArea", "전용면적(㎡ · 주택이면 필수 — 85㎡ 이하는 농특세 비과세)", "decimal"],
+  ["houseCount", "이번 취득을 포함한 1세대 주택 수(유상 주택 — 입주권 · 분양권 · 오피스텔 포함)", "number"],
+  ["standardValue", "시가표준액(원 · 주택 — 증여 중과 3억 · 유상 중과 예외 1억 기준)", "number"],
+  ["debt", "부담부증여: 인수 채무 중 인정되는 금액(원)", "number"],
+  ["wholeHouseValue", "지분 취득: 세율 구간 판정용 전체 주택 가액(원)", "number"],
+  ["adjustedArea", "취득일 현재 조정대상지역", "select", [["", "확인 필요"], ["true", "해당"], ["false", "해당 없음"]]], ["temporaryTwo", "일시적 2주택 중과 제외 요건을 확인한 경우 선택", "check"], ["corporate", "취득자가 법인", "check"],
+  ["redevelopmentArea", "정비구역·사업시행구역 소재(저가주택 중과 제외 판단)", "select", [["", "확인 필요"], ["true", "해당"], ["false", "해당 없음"]]],
+  ["ruralSmallHouseArea", "수도권 밖 도시지역이 아닌 읍·면(국민주택규모 특례)", "select", [["", "확인 필요"], ["true", "해당"], ["false", "해당 없음"]]],
+  ["donorOneHouse", "증여: 1세대 1주택자의 주택을 배우자 · 직계존비속이 증여받음", "check"],
+  ["inheritOneHouse", "상속: 1가구 1주택", "check"], ["firstHome", "생애최초 주택 구입 감면 요건 확인", "check"],
+  ["firstHomeType", "생애최초: 주택 유형", "select", [["", "확인 필요"], ["apartment", "일반 아파트"], ["nonapartment", "연립·다세대(아파트 제외)"], ["urban", "도시형 생활주택"], ["multifamily", "다가구주택"], ["other", "그 밖의 주택"]]],
+  ["unitRegistered", "다가구: 건축물대장에 호수별 전용면적 구분 기재", "select", [["", "확인 필요"], ["true", "해당"], ["false", "해당 없음"]]],
+  ["depopulationArea", "생애최초: 취득일 현재 인구감소지역 지정", "select", [["", "확인 필요"], ["true", "해당"], ["false", "해당 없음"]]],
+  ["firstHomeEducationTax", "생애최초: 지방교육세 확인값(원, 선택 — 취득세 전액 면제 사례만 필수, 그 밖은 본문 산식으로 계산하며 지자체 확인값이 다를 때만)", "number"],
+  ["metropolitan", "수도권 여부(유상 중과 예외 기준이 1억 · 2억으로 갈릴 때)", "select", [["", "모름"], ["1", "수도권"], ["0", "그 밖"]]],
+  ["onerousBracketBasis", "부담부증여 유상 부분의 세율 구간 기준", "select", [["debt", "채무액(기본)"], ["whole", "전체 주택 가액"]]],
+];
+function renderAcq() {
+  document.title = "취득세 계산 - 세법 검색";
+  const p = new URLSearchParams(location.search);
+  const val = (k) => p.get(k) || "";
+  const field = ([k, label, type, opts]) => {
+    if (type === "select") return selectField(k, label, opts, val);
+    if (type === "check") return checkField(k, label, val);
+    const attr = type === "number" ? 'min="0" step="1" inputmode="numeric"' : type === "decimal" ? 'min="0" step="0.01" inputmode="decimal"' : "";
+    return `<label class="cf"><span>${label}</span><input type="${type === "decimal" ? "number" : type}" name="${k}" value="${esc(val(k))}" ${attr}></label>`;
+  };
+  $app.innerHTML = `${topBar("")}<main class="wrap">
+    ${calculatorNav('acq')}
+    <div class="card head"><h2>취득세 계산 <span class="sub">취득일 시행본의 세율 · 중과 · 지방교육세 · 농어촌특별세 · 신고기한을 조문에서 읽어 계산</span></h2>
+      <div class="meta">취득당시가액 · 시가표준액 · 주택 수 · 조정대상지역 · 일시적 2주택 · 인정 채무는 입력값입니다(판단은 조문 · 선례 · 지정 공고로). 과밀억제권역 · 고급주택 중과, 조례 세율, 생애최초 외 감면, 가산세는 계산하지 않습니다. 2011년 이후 취득(주택 유상은 2014년 이후).</div></div>
+    <form id="acqForm" class="card calc">${ACQ_FIELDS.map(field).join("")}<div class="actions"><button class="btn-soft">계산</button></div></form>
+    <div id="acqOut"></div></main>`;
+  const $f = $app.querySelector("#acqForm");
+  $f.onsubmit = (e) => {
+    e.preventDefault();
+    const q = formQuery($f, "acq");
+    history.replaceState(null, "", "?" + q.toString());
+    runAcq(q);
+  };
+  if (val("value")) runAcq(formQuery($f, "acq"));
+}
+async function runAcq(q) {
+  const $o = $app.querySelector("#acqOut");
+  $o.innerHTML = `<div class="loading">계산하는 중…</div>`;
+  const params = new URLSearchParams(q);
+  params.delete("view");
+  let r;
+  try { r = await api(`/api/calc/acq?${params}`); } catch (e) { $o.innerHTML = `<div class="note">계산하지 못했습니다. ${esc(e.message)}</div>`; return; }
+  if (r.status !== "found") { $o.innerHTML = missBox(r); return; }
+  const s = r.summary;
+  const rows = r.steps.map((x) => `<tr><td>${esc(x.label)}</td><td class="num">${x.key === "deadline" || x.key.endsWith("Rate") ? "" : won(x.amount)}</td><td class="f">${esc(x.formula)}</td><td class="c">${x.cite ? esc(x.cite) : ""}</td></tr>`).join("");
+  const parts = s.parts ? `<p class="intro" style="margin-top:14px">부분별(부담부증여 — 유상 · 무상)</p>
+    <div class="card"><table class="calc-t"><thead><tr><th>부분</th><th>과세표준</th><th>세율</th><th>취득세</th><th>지방교육세</th><th>농특세</th></tr></thead><tbody>${s.parts.map((x) => `<tr><td>${esc(x.label)}</td><td class="num">${won(x.base)}</td><td class="num">${x.rate}%</td><td class="num">${won(x.acquisitionTax)}</td><td class="num">${won(x.educationTax)}</td><td class="num">${won(x.ruralTax)}</td></tr>`).join("")}</tbody></table></div>` : "";
+  $o.innerHTML = `<div class="card calc-sum"><div class="big"><span class="lbl">합계(취득세 + 지방교육세 + 농특세)</span><b>${won(s.total)}</b>원</div><div class="big"><span class="lbl">취득세${s.reduction ? "(감면 뒤)" : ""}</span><b>${won(s.acquisitionTax)}</b>원</div><div class="big"><span class="lbl">신고 · 납부 기한</span><b>${esc(s.deadline)}</b></div>
+      <div class="meta">취득세율 ${s.rate}%${s.heavy !== "none" ? " · 중과" : ""} · 지방교육세 ${won(s.educationTax)}원 · 농어촌특별세 ${won(s.ruralTax)}원 · 기준일(취득일) ${esc(r.asOf)}</div></div>
+    <div class="card" style="margin-top:12px"><table class="calc-t"><thead><tr><th>항목</th><th>금액(원)</th><th>식</th><th>근거</th></tr></thead><tbody>${rows}</tbody></table></div>${parts}
+    <p class="intro" style="margin-top:14px">근거 조문 — 누르면 그 시행본으로 엽니다</p><ul class="list">${r.cites.map((c) => `<li class="item"><a href="?q=${encodeURIComponent(c.law + " " + c.article + " " + r.asOf)}">${esc(c.cite)}</a> <span class="faint">— ${esc(c.used)}</span></li>`).join("")}</ul>
+    <div class="note" style="margin-top:12px">${r.notes.map((n) => "※ " + esc(n)).join("<br>")}</div>${feedbackBox("calc", r.resultId, r.meta && r.meta.inputHash)}${noticeBox()}`;
+}
+
+// ── 이용 기록 고지 · 피드백(도움 됨 / 틀린 것 같음 / 모르겠음) ──
+// 기록은 사무소 서버에만 남고(가명 · 구조화 값), 설명 글은 번호를 가린 뒤 90일만. 자세한 것은 docs/이용기록.md.
+const NOTICE = "이 도구에서 한 검색 · 계산 · 질문과 '도움 됨 / 틀린 것 같음' 표시는 사무소 서버에 기록되어 자료 보강 · 검수 · 평가에 쓰입니다. 검색어 · 설명 글은 번호를 자동으로 가린 뒤 90일만 보관합니다. 이름은 가려지지 않으니 고객 이름 · 주소를 넣지 마세요. 서버 밖(모델)으로 나가는 것은 질문 모드 · AI 검색의 가린 글뿐입니다.";
+const noticeBox = () => `<div class="notice-rec">${esc(NOTICE)}</div>`;
+const FB_ISSUES = [["세율", "세율"], ["공제", "공제 · 감면"], ["기한", "기한"], ["시행본", "적용 시행본"], ["인용", "인용(조문 · 선례)"], ["쟁점누락", "쟁점 누락"], ["입력안내", "입력 안내"], ["기타", "기타"]];
+/** 결과 아래에 붙이는 피드백 상자. targetKind: calc · compare · ask · article · doc. 단추를 누르면 기록하고, '틀린 것 같음'은 구조화 칸(문제 · 위치 · 기대값 · 설명)을 편다 */
+function feedbackBox(targetKind, target, inputHash) {
+  if (!target) return "";
+  return `<div class="fbbox" data-kind="${esc(targetKind)}" data-target="${esc(target)}" data-hash="${esc(inputHash || "")}">
+    <span class="faint">이 결과는</span>
+    <button type="button" class="fb-btn" data-vote="useful">도움 됨</button><button type="button" class="fb-btn" data-vote="wrong">틀린 것 같음</button><button type="button" class="fb-btn" data-vote="unsure">모르겠음</button>
+    <span class="fb-status"></span></div>`;
+}
+document.addEventListener("click", async (e) => {
+  const $b = e.target.closest(".fb-btn");
+  if (!$b) return;
+  const $box = $b.closest(".fbbox");
+  const vote = $b.dataset.vote;
+  const $st = $box.querySelector(".fb-status");
+  for (const b of $box.querySelectorAll(".fb-btn")) b.classList.toggle("on", b === $b);
+  if (vote !== "wrong") { await fbSend($box, { vote }); return; }
+  if ($box.querySelector(".fbform")) return;
+  $box.insertAdjacentHTML("beforeend", `<form class="fbform">
+    <label>무엇이 <select name="issue">${FB_ISSUES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label>
+    <label>어디가(단계 · 열 · 인용 번호) <input name="scope" maxlength="60" placeholder="예: 취득세율 · 열 B · 인용 3"></label>
+    <label>기대한 값(원) <input name="expected" inputmode="numeric" maxlength="20"></label>
+    <label>설명(선택) <input name="text" maxlength="300" placeholder="고객 이름 · 주소는 넣지 마세요 — 번호는 자동으로 가립니다. 90일 뒤 삭제"></label>
+    <div><button type="submit" class="btn-soft">보내기</button></div></form>`);
+  $box.querySelector(".fbform").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const expected = String(f.get("expected") || "").replace(/,/g, "").trim();
+    if (expected && !Number.isFinite(Number(expected))) { $st.textContent = "기대한 값은 원 단위 숫자로 적어 주세요."; return; }
+    await fbSend($box, { vote: "wrong", issue: f.get("issue"), scope: String(f.get("scope") || "").trim() || undefined, expected: expected ? Number(expected) : undefined, text: String(f.get("text") || "").trim() || undefined });
+    ev.target.remove();
+  };
+  $st.textContent = "";
+});
+async function fbSend($box, body) {
+  const $st = $box.querySelector(".fb-status");
+  $st.textContent = "기록하는 중…";
+  const r = await uiPost("/api/feedback", { targetKind: $box.dataset.kind, target: $box.dataset.target, ...($box.dataset.hash && { inputHash: $box.dataset.hash }), ...body }).catch((e) => ({ status: "error", message: e.message }));
+  if (r.status === "recorded") $st.textContent = `기록했습니다 · 이 결과에 의견 ${r.counts ? r.counts.useful + r.counts.wrong + r.counts.unsure : 1}건${r.review ? ` · 세무사 검수: ${r.review.verdict}(${String(r.review.at).slice(0, 10)})` : ""}`;
+  else $st.textContent = `기록하지 못했습니다: ${r.message || r.reason || ""}`;
+}
+
+// ── 경우 비교(/api/compare — 세 계산기를 경우마다 묶어 나란히, 열마다 적용 시행본 · 가정 · 확인할 수 없음) ──
+let presetsOnce;
+const getPresets = () => (presetsOnce ??= api("/api/compare/presets"));
+function calcFieldOf(val) {
+  return ({ key: k, label, type, options: opts, help }) => {
+    const hint = help ? `<span class="sub faint">${esc(help)}</span>` : "";
+    if (type === "select") return selectField(k, label, opts || [], val, hint);
+    if (type === "check") return checkField(k, label, val);
+    const attr = type === "number" ? 'min="0" step="any" inputmode="decimal"' : "";
+    return `<label class="cf"><span>${esc(label)}</span><input type="${type === "number" ? "number" : type}" name="${k}" value="${esc(val(k))}" ${attr}>${hint}</label>`;
+  };
+}
+async function renderCompare() {
+  document.title = "경우 비교 - 세법 검색";
+  const p = new URLSearchParams(location.search);
+  const val = (k) => p.get(k) || "";
+  $app.innerHTML = `${topBar("")}<main class="wrap">
+    ${calculatorNav('compare')}<div class="loading">불러오는 중…</div></main>`;
+  let presets;
+  try { presets = (await getPresets()).items; } catch (e) { $app.querySelector("main").innerHTML = `${calculatorNav('compare')}<div class="note">비교 틀을 불러오지 못했습니다. ${esc(e.message)}</div>`; return; }
+  const cur = presets.find((x) => x.id === val("preset")) || presets[0];
+  const field = calcFieldOf(val);
+  $app.querySelector("main").innerHTML = `
+    ${calculatorNav('compare')}
+    <div class="card head"><h2>경우 비교 <span class="sub">같은 기준일의 조문으로 경우마다 세액을 나란히 — 열마다 적용 시행본 · 가정 · 확인할 수 없음</span></h2>
+      <div class="meta">세 계산기(양도 · 증여 · 취득)를 경우별로 묶어 부릅니다. 합계는 납세자가 다른 세액을 더한 가족 합계이고, 확인할 수 없는 셀이 있는 열은 합계를 내지 않습니다. 유리 · 불리는 적지 않고 숫자와 차이만 보입니다.</div></div>
+    <form id="cmpForm" class="card calc">
+      <label class="cf" style="grid-column:1/-1"><span>비교 틀</span><select name="preset" id="cmpPreset">${presets.map((x) => `<option value="${esc(x.id)}" ${x.id === cur.id ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select><span class="sub faint">${esc(cur.summary)}</span></label>
+      ${cur.shared.map(field).join("")}
+      <div class="actions"><button class="btn-soft">비교</button></div></form>
+    <div id="cmpOut"></div>${noticeBox()}</main>`;
+  const $f = $app.querySelector("#cmpForm");
+  // 틀을 바꿔도 입력한 값은 주소에 남겨 둔다(새 틀에 없는 칸은 서버가 무시한다). 왼쪽 메뉴까지 다시 그리게 render()
+  $f.querySelector("#cmpPreset").onchange = () => {
+    const q = new URLSearchParams({ view: "compare" });
+    for (const [k, v] of new FormData($f)) if (String(v).trim()) q.set(k, String(v).trim());
+    q.set("preset", $f.preset.value);
+    history.replaceState(null, "", "?" + q.toString());
+    render();
+  };
+  $f.onsubmit = (e) => {
+    e.preventDefault();
+    const q = new URLSearchParams({ view: "compare" });
+    for (const [k, v] of new FormData($f)) if (String(v).trim()) q.set(k, String(v).trim());
+    history.replaceState(null, "", "?" + q.toString());
+    runCompare(q);
+  };
+  if ([...p.keys()].some((k) => !["view", "preset"].includes(k))) runCompare(p);
+}
+async function runCompare(q) {
+  const $o = $app.querySelector("#cmpOut");
+  $o.innerHTML = `<div class="loading">비교하는 중…</div>`;
+  const params = new URLSearchParams(q);
+  params.delete("view");
+  let r;
+  try { r = await api(`/api/compare/cases?${params}`); } catch (e) { $o.innerHTML = `<div class="note">비교하지 못했습니다. ${esc(e.message)}</div>`; return; }
+  if (r.status !== "found") { $o.innerHTML = missBox(r); return; }
+  const cols = r.columns;
+  // '시행본' 그룹: 기준일이 같은 비교에서는 한 열만 쓴 조문이 전부 '적용 조문 다름' 행이 되므로(수십 행), 표에는 요약 행과 '기준일 다름' 행만 두고 나머지는 열별 시행본 목록에서 본다
+  const dateDiffers = new Set((r.versionsMatrix || []).filter((v) => v.differs && v.why === "기준일 다름").map((v) => `version:${v.law} ${v.article}`));
+  const rowsShown = r.rows.filter((row) => row.group !== "시행본" || row.key === "versions" || dateDiffers.has(row.key));
+  const cell = (c) => {
+    if (!c) return `<td></td>`;
+    if (c.na) return `<td class="na">${esc(c.text)}<span class="sub">${esc(c.na.reason)}</span></td>`;
+    if (typeof c.amount === "number") {
+      // text가 금액으로 시작하면(예: "48,000,000 · 시행본 6", "-74,149,000") 금액 뒤 꼬리만 작은 글씨로, 아니면 text 전체를
+      const t = String(c.text || "");
+      const startsWithAmount = /^[-−+]?[\d,]+/.test(t);
+      const tail = startsWithAmount ? t.replace(/^[-−+]?[\d,]+\s*(·\s*)?/, "").trim() : t;
+      return `<td class="num">${won(c.amount)}${tail ? `<span class="sub">${esc(tail)}</span>` : ""}</td>`;
+    }
+    return `<td>${esc(c.text)}</td>`;
+  };
+  let lastGroup = "";
+  const body = rowsShown.map((row) => {
+    const grp = row.group !== lastGroup ? `<tr class="grp"><td colspan="${cols.length + 1}">${esc(row.group)}</td></tr>` : "";
+    lastGroup = row.group;
+    const differs = dateDiffers.has(row.key);
+    return `${grp}<tr class="${differs ? "differs" : ""}"><td class="first">${esc(row.label)}</td>${row.cells.map(cell).join("")}</tr>`;
+  }).join("");
+  const totals = cols.map((c) => `<div class="big"><span class="lbl">${esc(c.label)}</span><b>${c.total === null ? "합계 산출 보류" : won(c.total)}</b>${c.total === null ? `<span class="faint" style="font-size:12px"> — 계산하지 못한 항목: ${esc(c.partial.missing.join(", "))}(확인된 소계 ${won(c.partial.sum)}원)</span>` : "원"}</div>`).join("");
+  const deltas = r.diffs && r.diffs.comparable.length > 1 ? `<div class="meta">기준 열 "${esc(cols.find((c) => c.id === r.diffs.baseline)?.label || r.diffs.baseline)}" 대비 차이: ${r.diffs.comparable.filter((id) => id !== r.diffs.baseline).map((id) => `${esc(cols.find((c) => c.id === id)?.label || id)} ${r.diffs.deltas[id] >= 0 ? "+" : "−"}${won(Math.abs(r.diffs.deltas[id]))}원`).join(" · ")}</div><div class="faint" style="font-size:12px;margin-top:4px">${esc(r.diffs.caveat)}</div>` : `<div class="faint" style="font-size:12px;margin-top:4px">${esc((r.diffs && r.diffs.caveat) || "")}</div>`;
+  const versions = cols.map((c) => `<details class="card" style="margin-top:8px"><summary>${esc(c.label)} — 적용 시행본 ${c.versions.length}개</summary><ul class="list">${c.versions.map((v) => `<li class="item"><a href="?q=${encodeURIComponent(v.law + " " + v.article + " " + (c.parts.find((x) => x.asOf)?.asOf || ""))}">${esc(v.cite)}</a> <span class="faint">— ${esc(v.used)}</span></li>`).join("")}</ul>${c.assumptions.length ? `<div class="faint" style="margin-top:6px">가정: ${c.assumptions.map(esc).join(" · ")}</div>` : ""}</details>`).join("");
+  // 마크다운은 받은 결과(r.markdown)로 내려받는다 — 서버를 다시 부르거나 기록을 한 번 더 남기지 않게
+  const mdHref = r.markdown ? URL.createObjectURL(new Blob([r.markdown], { type: "text/markdown;charset=utf-8" })) : "";
+  $o.innerHTML = `${r.asOfSpan && r.asOfSpan.mixed ? `<div class="note">열마다 기준일이 다릅니다(${esc(r.asOfSpan.min)} ~ ${esc(r.asOfSpan.max)}) — 같은 기준일 비교가 원칙입니다. 시행본이 다른 행은 표에서 표시됩니다.</div>` : ""}
+    <div class="card calc-sum">${totals}<div class="meta" style="flex-basis:100%">기준일 ${esc(r.asOfSpan.min)}${r.asOfSpan.mixed ? ` ~ ${esc(r.asOfSpan.max)}` : ""} · 자료 ${esc(String(r.meta.syncedAt).slice(0, 10))} · 계산기 ${esc(r.meta.calcVersion)}</div>${deltas}</div>
+    <div class="card" style="margin-top:12px;overflow-x:auto"><table class="cmp-t"><thead><tr><th></th>${cols.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
+    <p class="intro" style="margin-top:14px">열마다 적용한 시행본 — 누르면 그 시행본으로 엽니다</p>${versions}
+    ${r.limits && r.limits.length ? `<div class="note" style="margin-top:12px"><div class="title">이 비교가 다루지 않는 것</div>${r.limits.map((l) => "※ " + esc(l.text) + (l.part ? ` <span class="faint">(${esc(l.part[0])} · ${l.part[1] + 1}번째 세목)</span>` : "")).join("<br>")}</div>` : ""}
+    ${mdHref ? `<div class="actions" style="margin-top:10px"><a class="btn-soft" href="${mdHref}" download="비교표.md">마크다운으로 받기</a></div>` : ""}
+    ${feedbackBox("compare", r.resultId, r.meta && r.meta.inputHash)}`;
+}
+
+async function renderSchedule() {
+  document.title = "세무일정 - 세법 검색";
+  $app.innerHTML = `${topBar("")}<main class="wrap"><div class="loading">일정을 계산하는 중…</div></main>`;
+  const $main = $app.querySelector("main");
+  const r = await api("/api/schedule");
+  const byMonth = new Map();
+  for (const d of r.deadlines) { const k = d.date.slice(0, 7); byMonth.set(k, [...(byMonth.get(k) || []), d]); }
+  $main.innerHTML = `<div class="card head"><h2>세무일정 <span class="sub">앞으로 1년</span></h2>
+    <div class="meta">12월 결산법인 · 일반 개인 기준 · 기한이 토 · 일 · 공휴일 · 노동절이면 다음 날(국세기본법 제5조) · 각 기한은 그날 시행 조문의 문구로 확인합니다</div></div>
+    ${[...byMonth].map(([k, list]) => `<div class="recent" style="margin-top:12px"><div class="recent-h">${Number(k.slice(0, 4))}년 ${Number(k.slice(5))}월</div><ul>${list.map(deadlineRow).join("")}</ul></div>`).join("")}
+    <p class="intro" style="margin-top:14px">지급명세서 · 간이지급명세서, 양도소득세 예정신고처럼 소득 종류나 거래일에 따라 기한이 갈리는 것은 넣지 않았습니다.</p>`;
+}
+
+async function renderSearch(q, tab) {
+  document.title = `${q} - 세법 검색`;
+  $app.innerHTML = `${topBar(q)}<main class="wrap"><div class="loading">찾는 중…</div></main>`;
+  const $main = $app.querySelector("main");
+  let r;
+  try { r = await api(`/api/search?q=${encodeURIComponent(q)}`); }
+  catch (e) { $main.innerHTML = `<div class="note">검색하지 못했습니다. ${esc(e.message)}</div>`; return; }
+  if (r.type === "empty") $main.innerHTML = `<p class="muted">검색어를 입력해 주세요.</p>`;
+  else if (r.type === "article") renderArticle($main, r, tab);
+  else if (r.type === "law") renderToc($main, r);
+  else if (r.type === "case") renderCase($main, r);
+  else if (r.type === "keyword") { renderKeyword($main, r, tab); loadMeaning($main, r.query.terms); aiBox($main, q); }
+}
+
+// 맨 위 "내용이 비슷한 결과": 낱말이 달라도 뜻이 가까운 조문 · 사건 · 예규(의미 검색, 이 PC 안에서 계산)
+async function loadMeaning($main, terms) {
+  $main.insertAdjacentHTML("afterbegin", `<div id="meaning"></div>`);
+  const $m = $main.querySelector("#meaning");
+  const slow = setTimeout(() => { $m.innerHTML = `<p class="intro">내용이 비슷한 결과를 찾는 중…</p>`; }, 400);
+  let r;
+  try { r = await api(`/api/meaning?q=${encodeURIComponent(terms)}&limit=8`); } catch { r = { status: "error" }; }
+  clearTimeout(slow);
+  if (r.status !== "found" || !r.items.length) { $m.innerHTML = ""; return; }
+  const row = (x) => `<li class="mi"><div class="t"><span class="pill">${esc(x.kind)}</span> <a href="${esc(x.href)}">${esc(x.title)}</a></div>
+    ${x.snippet ? `<div class="s">${esc(x.snippet)}</div>` : ""}${x.meta ? `<div class="m faint">${esc(x.meta)}</div>` : ""}</li>`;
+  const first = r.items.slice(0, 4);
+  const rest = r.items.slice(4);
+  $m.innerHTML = `<div class="card meaning"><div class="mh">내용이 비슷한 결과 <span class="faint">낱말이 달라도 뜻이 가까운 것</span></div>
+    <ul class="list">${first.map(row).join("")}</ul>
+    ${rest.length ? `<details><summary class="faint">${rest.length}건 더 보기</summary><ul class="list">${rest.map(row).join("")}</ul></details>` : ""}</div>`;
+}
+
+// ── AI로 찾기: 단추를 눌렀을 때만 검색어가 밖(Anthropic)으로 나간다 ─────────────
+// 서버는 POST + x-sebeop-ai 머리글이 붙은 요청만 받는다(링크 · 미리 읽기 · 다른 사이트의 폼으로는 불리지 않게)
+const aiPost = async (path, body) => {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-sebeop-ai": "1" }, body: JSON.stringify(body) });
+  if (r.status === 401) { location.href = "/login"; throw new Error("로그인이 필요합니다."); }
+  const text = await r.text();
+  try { return JSON.parse(text); } catch { throw new Error(text); }
+};
+// AI 결과에 실려 오는 주소는 이 화면 안의 주소("?…")만 링크로 쓴다
+const aiHref = (h) => (typeof h === "string" && h.startsWith("?") ? h : "#");
+const won = (n) => (Number(n) || 0).toLocaleString();
+const billingFoot = r => r.billing?.mode==='prepaid' ? `AI 차감 ${askWon(r.chargedKrw||0)} · 사용 가능 잔액 ${askWon(r.billing.available)} · <a href="/account">산정 내역·충전 안내</a>` : `API 원가 추정 ${askWon(r.costKrw??r.krw)} · 서비스 전체 이번 달 ${askWon(r.monthKrw)} / 한도 ${askWon(r.budgetKrw)}`;
+const aiFoot = (r) => `<div class="foot faint">AI가 쓴 요약이라 틀릴 수 있습니다. 원문을 꼭 확인하세요. · ${r.cached ? "저장해 둔 요약(AI 차감 없음)" : billingFoot(r)}</div>`;
+const aiQueries = (qs) => (qs && qs.length ? `<div class="qs"><span class="faint">풀어 쓴 검색어</span>${qs.map((x) => `<a class="chip" href="?q=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : "");
+
+function aiBox($main, q) {
+  $main.insertAdjacentHTML("afterbegin", `<div id="ai"></div>`);
+  const $a = $main.querySelector("#ai");
+  getStatus().then((s) => {
+    if (!s || !s.ai || !$a.isConnected) return;
+    if (!s.ai.on) { if (s.ai.reason === "over_budget") $a.innerHTML = `<div class="card ai"><div class="notice">${esc(s.ai.message)}</div></div>`; return; }
+    $a.innerHTML = `<div class="card ai"><div class="ah"><button class="aibtn" id="aiGo">AI로 찾기</button><span class="faint">말로 쓴 질문을 검색어로 풀고, 찾은 자료를 읽어 요약합니다</span></div>
+      <div class="notice">누르면 이 검색어가 AI 회사(Anthropic)로 전송됩니다. <b>고객 이름 · 주민번호 · 사업자번호는 넣지 마세요.</b> 번호처럼 보이는 숫자는 보내기 전에 가립니다.</div></div>`;
+    $a.querySelector("#aiGo").onclick = async () => {
+      $a.innerHTML = `<div class="card ai"><div class="loading">AI가 검색어를 풀고 자료를 읽는 중… 10~20초쯤 걸립니다</div></div>`;
+      let r;
+      try { r = await aiPost("/api/ai/search", { q }); } catch (e) { r = { status: "not_available", message: `AI 검색을 하지 못했습니다. ${e.message}` }; }
+      if ($a.isConnected) $a.innerHTML = aiSearchHtml(r);
+    };
+  });
+}
+
+function aiSearchHtml(r) {
+  if (r.status !== "found") return `<div class="card ai"><div class="ah"><b>AI로 찾기</b></div><div class="notice">${esc(r.message || "확인할 수 없습니다.")}</div>${aiQueries(r.queries)}</div>`;
+  const byN = new Map(r.sources.map((s) => [s.n, s]));
+  const chip = (n) => { const s = byN.get(n); return s ? `<a class="src" href="${esc(aiHref(s.href))}" title="${esc(`${s.kind} · ${s.label}`)}">${esc(n)}</a>` : ""; };
+  const points = r.points.map((p) => `<li>${esc(p.text)}${p.sources.map(chip).join("")}${p.unverified ? `<span class="unv" title="이 번호는 인용한 자료에서 찾지 못했습니다">확인 안 됨: ${esc(p.unverified.join(", "))}</span>` : ""}</li>`).join("");
+  const used = new Set(r.points.flatMap((p) => p.sources));
+  const srcRow = (s) => `<li><a class="src" href="${esc(aiHref(s.href))}" style="margin-left:0">${esc(s.n)}</a> <span class="pill">${esc(s.kind)}</span> <a href="${esc(aiHref(s.href))}">${esc(s.label)}</a>${s.date ? ` <span class="faint">${esc(s.date)}</span>` : ""}${s.outcome ? ` <span class="pill ${WIN.test(s.outcome) ? "green" : ""}">${esc(s.outcome)}</span>` : ""}</li>`;
+  return `<div class="card ai">
+    <div class="ah"><b>AI 요약</b><span class="pill">조문은 ${esc(r.asOf)} 시행본 기준</span></div>
+    ${r.pastYear ? `<div class="cav">질문에 ${esc(r.pastYear)}년이 있습니다. 아래에 쓰인 조문은 오늘 시행본이니, 그해에 적용된 조문과 부칙은 조문을 열어 기준일을 바꿔 확인하세요.</div>` : ""}
+    ${points ? `<ol class="pts">${points}</ol>` : `<div class="notice">찾은 자료만으로는 답을 정리하지 못했습니다. 아래 자료와 검색어를 직접 확인해 주세요.</div>`}
+    ${r.caveat ? `<div class="cav">${esc(r.caveat)}</div>` : ""}
+    ${r.dropped ? `<div class="notice">근거가 확인되지 않은 문장 ${won(r.dropped)}개는 뺐습니다.</div>` : ""}
+    ${aiQueries(r.queries)}
+    <details ${points ? "" : "open"}><summary>AI가 읽은 자료 ${r.sources.length}건 (요약에 쓰인 것 ${used.size}건)</summary><ul class="srcs">${r.sources.map(srcRow).join("")}</ul></details>
+    ${aiFoot(r)}</div>`;
+}
+
+// 사건 AI 요약: 항목마다 원문에서 따온 구절이 붙는다(원문에 있는 것이 확인된 것만 온다)
+function aiCaseHtml(r) {
+  if (r.status !== "found") return `<div class="card ai" style="margin-top:14px"><div class="ah"><b>AI 요약</b></div><div class="notice">${esc(r.message || "확인할 수 없습니다.")}</div></div>`;
+  const items = r.items.map((x, i) => `<li>${i === 0 || r.items[i - 1].part !== x.part ? `<span class="part">${esc(x.part)}</span>` : ""}${esc(x.text)}<span class="quote">원문: “${esc(x.quote)}”</span></li>`).join("");
+  return `<div class="card ai" style="margin-top:14px">
+    <div class="ah"><b>AI 요약</b><span class="faint">항목마다 원문에서 따온 구절을 붙였습니다</span></div>
+    ${items ? `<ol class="pts">${items}</ol>` : `<div class="notice">원문에서 확인되는 요약을 만들지 못했습니다.</div>`}
+    ${r.dropped ? `<div class="notice">따온 구절이 원문과 맞지 않는 항목 ${won(r.dropped)}개는 뺐습니다.</div>` : ""}
+    ${r.truncated ? `<div class="notice">원문이 길어 앞 · 뒤 부분만 읽고 정리했습니다(가운데 부분은 요약에 없습니다).</div>` : ""}
+    ${aiFoot(r)}</div>`;
+}
+
+function missBox(x, q) {
+  return `<div class="note"><div class="title">확인할 수 없음</div>${esc(x.message)}${x.coverage ? `<div class="faint">받아 둔 범위: ${ymd(x.coverage.from)} ~ ${ymd(x.coverage.to)} 시행본</div>` : ""}
+    ${q ? `<div style="margin-top:6px"><a href="?q=${encodeURIComponent(q)}">"${esc(q)}"(으)로 키워드 검색 →</a></div>` : ""}</div>`;
+}
+
+// ── 조문 ──────────────────────────────────────────────
+function asOfText(query) {
+  if (query.asOfFrom === "today") return `오늘(${query.asOf}) 기준`;
+  if (query.asOfFrom === "year") return `${query.asOf} 기준 <span class="faint">(연도만 적어 그해 말로 봄)</span>`;
+  return `${query.asOf} 기준`;
+}
+
+// <개정 2014.12.23> 같은 연혁 표시는 흐리게
+const dimRev = (h) => h.replace(/(&lt;(?:개정|신설|삭제|전문개정|본조신설)[^&]*&gt;|\[(?:본조신설|전문개정|제목개정|종전 [^\]]*)[^\]]*\])/g, '<span class="rev">$1</span>');
+
+// 조문 본문. marks(개정 표시)는 본문 글자 위치 기준이라 줄로 나누면서 위치를 따라간다.
+const TABLE_ROW = "⟦표⟧ ";
+// 표 행 줄(서버가 <img>…</img> 표를 "⟦표⟧ 칸 │ 칸"으로 푼 것)을 모아 표로 그린다
+// 산식 그림을 줄 모양 그대로 둔 줄(서버가 확실히 분수로 읽지 못한 산식). 고정폭 글자로 그린다.
+const FORMULA_ROW = "⟦식⟧ ";
+// 칸 글자: 〔분자 ÷ 분모〕는 위아래 분수로, 칸 안 문단 바뀜(⏎)은 줄바꿈으로
+const cellHtml = (c) => esc(c)
+  .replace(/〔([^〔〕]+?) ÷ ([^〔〕]+?)〕/g, '<span class="frac"><span>$1</span><span>$2</span></span>')
+  .replace(/ ⏎ /g, "<br>");
+function tableHtml(rows) {
+  const cells = rows.map((r) => r.slice(TABLE_ROW.length).split(" │ "));
+  // 한 칸짜리 상자는 표가 아니라 산식 · 글 상자
+  if (cells.length === 1 && cells[0].length === 1) return `<div class="formula">${cellHtml(cells[0][0])}</div>`;
+  const [head, ...body] = cells;
+  return `<div class="tscroll"><table class="lt"><thead><tr>${head.map((c) => `<th>${cellHtml(c)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${cellHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+const artHtml = (rows) => `<pre class="art">${esc(rows.map((r) => r.slice(FORMULA_ROW.length)).join("\n"))}</pre>`;
+
+// 글(표 · 산식 줄이 섞인)을 덩어리로: 표 줄 묶음 · 산식 줄 묶음 · 나머지 글
+function blocksOf(text) {
+  const out = [];
+  for (const line of text.split("\n")) {
+    const kind = line.startsWith(TABLE_ROW) ? "table" : line.startsWith(FORMULA_ROW) ? "art" : "text";
+    const last = out[out.length - 1];
+    if (last && last.kind === kind) last.lines.push(line);
+    else out.push({ kind, lines: [line] });
+  }
+  return out;
+}
+// 사건 본문: 글은 그대로(줄바꿈 유지), 표는 표로
+const docBodyHtml = (text) => blocksOf(text).map((b) => b.kind === "table" ? tableHtml(b.lines) : b.kind === "art" ? artHtml(b.lines) : esc(b.lines.join("\n"))).join("");
+
+function lawTextHtml(text, marks) {
+  marks = marks || [];
+  let pos = 0;
+  const out = [];
+  for (const b of blocksOf(text)) {
+    if (b.kind === "text") { for (const line of b.lines) out.push(lineHtml(line)); continue; }
+    for (const line of b.lines) pos += line.length + 1;
+    out.push(b.kind === "table" ? tableHtml(b.lines) : artHtml(b.lines));
+  }
+  return out.join("");
+
+  function lineHtml(line) {
+    const lineStart = pos;
+    pos += line.length + 1;
+    const lead = line.length - line.trimStart().length;
+    const t = line.trim();
+    const cls = /^[①-㊿]/u.test(t) ? "p" : /^\d+(의\d+)?\./.test(t) ? "i" : /^[가-하]\./.test(t) ? "m" : "p";
+    const from = lineStart + lead;
+    const to = from + t.length;
+    let html = "";
+    let at = from;
+    marks.forEach((m, k) => {
+      const s = Math.max(m.start, from);
+      const e = Math.min(m.end, to);
+      if (s >= e || s < at) return;
+      html += dimRev(esc(text.slice(at, s)));
+      html += `<mark class="chg" data-k="${k}" title="${esc(ymd(m.from))} 개정 · 개정 전: ${esc(m.old ? m.old.slice(0, 80) : "(없음)")}">${esc(text.slice(s, e))}</mark><sup class="yr">${m.from.slice(0, 4)}</sup>`;
+      at = e;
+    });
+    html += dimRev(esc(text.slice(at, to)));
+    return `<div class="${cls}">${html}</div>`;
+  }
+}
+
+// 부칙에서 적용 기준이 되는 구절을 표시한다(원문 그대로, 표시만)
+function markTriggers(text) {
+  return esc(text)
+    .replace(/(이 법 시행\s?(?:이후|후|전|당시)[^.。]{0,50}?(?:부터|경우에는|경우|분))/g, '<span class="trig">$1</span>')
+    .replace(/(종전의\s?(?:규정|개정규정)에\s?따른다)/g, '<span class="trig">$1</span>');
+}
+
+// 집행기준 본문은 PDF 줄바꿈이 문장 가운데에 남아 있다. 긴 줄(쪽 너비로 꺾인 줄)이 문장 끝이 아니고
+// 다음 줄이 번호 · 기호로 시작하지 않을 때만 잇는다. 표 칸은 짧은 줄이라 그대로 둔다.
+const unwrap = (t) => t.split("\n").reduce((out, line, i, all) => {
+  const prev = all[i - 1];
+  const join = prev && prev.length >= 28 && !/[.다함음됨:)」]$/.test(prev.trim()) && !/^\s*([①-⑳㉠-㉭□○●◦•\-※]|\(?\d{1,2}[.)]|[가-하][.)])/.test(line);
+  return join ? out + " " + line.trim() : (out ? out + "\n" : "") + line;
+}, "");
+const clip = (s, n = 70) => (s.length > n ? s.slice(0, n) + "…" : s);
+const dayBefore = (ymd8) => { const d = new Date(Date.UTC(+ymd8.slice(0, 4), +ymd8.slice(4, 6) - 1, +ymd8.slice(6, 8) - 1)); return d.toISOString().slice(0, 10); };
+
+// 개정 전후 한눈에: 구간 띠 + 본문 개정 표시 + 개정 · 부칙 카드
+function timelineHtml(tl, lawQ) {
+  const bands = tl.bands.filter((b) => !b.absent);
+  const recent = bands.slice(-5);
+  const hidden = bands.length - recent.length;
+  const band = bands.length < 2 ? "" : `<div class="band">${hidden ? `<button class="bseg more" data-tab="history">이전 ${hidden}</button>` : ""}${recent.map((b) =>
+    `<a class="bseg ${b.current ? "on" : ""}" href="?q=${encodeURIComponent(`${lawQ} ${dash(b.from)}`)}"><span class="bd">${ymd(b.from)} ~</span><span class="bl">${esc(b.label || "—")}</span></a>`).join("")}</div>`;
+  const cards = tl.changes.filter((c) => c.from <= tl.today).slice(0, 4).map((c) => {
+    const body = c.restructured
+      ? `<div class="pairs muted">여러 곳이 바뀐 개정입니다.</div>`
+      : `<div class="pairs">${c.pairs.slice(0, 3).map((p) => `<div>${p.old ? `<del>${esc(clip(p.old))}</del>` : `<span class="faint">(없음)</span>`} → ${p.new ? `<ins>${esc(clip(p.new))}</ins>` : `<span class="faint">(삭제)</span>`}</div>`).join("")}
+         ${c.pairs.length > 3 ? `<div class="faint">그 밖에 ${c.pairs.length - 3}곳</div>` : ""}
+         ${c.added.length ? `<div class="faint">새 문장 ${c.added.length}줄</div>` : ""}${c.removed.length ? `<div class="faint">빠진 문장 ${c.removed.length}줄</div>` : ""}</div>`;
+    const add = c.addenda.filter((x) => x.kind !== "기타" || /적용|종전/.test(x.text)).slice(0, 3).map((x) =>
+      `<div class="adn ${x.kind === "경과조치" ? "red" : ""}"><span class="pill ${x.kind === "경과조치" ? "red" : x.kind === "적용례" ? "green" : "accent"}">${esc(x.kind)}</span> <span class="faint">부칙 ${esc(x.provision)}</span> ${markTriggers(x.text.replace(/^제\d+조(의\d+)?\([^)]*\)\s*/, ""))}</div>`).join("");
+    return `<div class="chcard" id="c${c.from}">
+      <div class="chh"><b>${ymd(c.from)} 시행</b>${c.later ? ` <span class="pill warn">보고 있는 시행본 이후</span>` : ""}<span class="chl">${c.promulgationDate ? `<a href="?amend=${encodeURIComponent(tl.law + "|" + c.promulgationDate)}">이 개정 전체</a>` : ""}<button class="link" data-cmp="${dayBefore(c.from)}|${dash(c.from)}">전체 비교</button></span></div>
+      ${body}${add || `<div class="adn none">이 무렵 부칙에 이 조문을 가리키는 조항은 없습니다.</div>`}<div class="diff-slot"></div></div>`;
+  }).join("");
+  return { band, cards };
+}
+
+function renderArticle($main, r, tab) {
+  const { query, article: a, addenda: ad, rulings: ru } = r;
+  const lawQ = `${query.law} ${query.article}`;
+  if (a.status !== "found") {
+    $main.innerHTML = `<div class="card head"><h2>${esc(query.law)} ${esc(query.article)}</h2><div class="meta">${asOfText(query)}</div>
+      ${missBox(a, a.reason === "unknown_law" ? query.law : "")}</div>`;
+    return;
+  }
+  document.title = `${a.law} ${a.article} - 세법 검색`;
+  const renamed = a.nameAtDate.replace(/\s/g, "") !== a.law.replace(/\s/g, "");
+  const addN = ad.status === "found" ? ad.addenda.length : 0;
+  const ruN = ru.status === "found" ? ru.total : 0;
+  const bscN = (r.bsc && r.bsc.status === "found" ? r.bsc.items.length : 0) + (r.exe && r.exe.status === "found" ? r.exe.total : 0);
+  const initial = tab || (query.focus === "addenda" ? "addenda" : query.focus === "rulings" ? "rulings" : query.focus === "bsc" && bscN ? "bsc" : "text");
+  const upcoming = (r.upcoming || []).map((u) => `<div class="upcoming">이 조문은 <b>${ymd(u.effectiveDate)}</b> 시행 개정이 예정되어 있습니다. <a href="?q=${encodeURIComponent(`${lawQ} ${dash(u.effectiveDate)}`)}">개정 후 조문 보기</a> · <button class="link" data-up="${dash(u.effectiveDate)}">달라진 곳</button><div class="diff-slot"></div></div>`).join("");
+
+  $main.innerHTML = `
+    <div class="phead">
+      <div class="head">
+        <div class="crumb"><a href="?q=${encodeURIComponent(a.law + (query.asOfFrom === "today" ? "" : " " + query.asOf))}">${esc(a.law)}</a> / ${esc(a.article)}</div>
+        <h2>${esc(a.article)}${a.title ? ` <span class="sub">${esc(a.title)}</span>` : ""}</h2>
+        <div class="meta">
+          <span>${asOfText(query)}</span>
+          <span class="dot">${ymd(a.version.effectiveDate)} 시행본</span>
+          ${a.version.status === "현행" ? `<span class="pill green">현행</span>` : `<span class="pill">${esc(a.version.status)}</span>`}
+          ${renamed ? `<span class="pill">당시 이름: ${esc(a.nameAtDate)}</span>` : ""}
+        </div>
+        <div class="actions">
+          <button class="link" id="copyBtn">본문 복사</button>
+          <a href="${esc(lawLink(a))}" target="_blank" rel="noopener">법제처 원문 ↗</a>
+          <button class="link" id="dateToggle">다른 날짜로 보기</button>
+          <span class="datebox" id="dateBox"><input type="date" id="dateIn" value="${esc(query.asOf)}"><button class="link" id="dateBtn">보기</button></span>
+        </div>
+        ${upcoming}
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab" data-t="text">조문</button>
+      <button class="tab" data-t="addenda">부칙<span class="n">${addN}</span></button>
+      ${bscN ? `<button class="tab" data-t="bsc">통칙 · 집행기준<span class="n">${bscN}</span></button>` : ""}
+      <button class="tab" data-t="rulings">재결례 · 판례<span class="n">${ruN.toLocaleString()}</span></button>
+      <button class="tab" data-t="history">개정 연혁</button>
+    </div>
+    <div id="pane"></div>
+    ${a.notes.map((n) => `<div class="sync">※ ${esc(n.message)}</div>`).join("")}`;
+
+  $main.querySelector("#copyBtn").onclick = () => copy(`${a.law} ${a.article}${a.title ? `(${a.title})` : ""} [${ymd(a.version.effectiveDate)} 시행]\n${a.focus ? a.focus.text : a.text}`);
+  $main.querySelectorAll("button[data-up]").forEach((el) => el.onclick = async () => {
+    const slot = el.parentElement.querySelector(".diff-slot");
+    if (slot.innerHTML) { slot.innerHTML = ""; return; }
+    slot.innerHTML = `<div class="diff">비교하는 중…</div>`;
+    slot.firstChild.innerHTML = await diffHtml(a.law, a.article, query.asOf, el.dataset.up);
+  });
+  $main.querySelector("#dateToggle").onclick = () => $main.querySelector("#dateBox").classList.toggle("on");
+  $main.querySelector("#dateBtn").onclick = () => { const d = $main.querySelector("#dateIn").value; if (d) search(`${lawQ} ${d}`); };
+
+  const $pane = $main.querySelector("#pane");
+  const panes = {
+    text: () => `<div id="band"></div><div class="two solo"><div class="card">${a.focus ? `<div class="focus"><span class="label">찾은 부분 ${esc([a.focus.paragraph, a.focus.item].filter(Boolean).join(" "))}</span>${esc(a.focus.text)}</div>` : ""}
+      <div class="law-text" id="lawText">${lawTextHtml(a.text)}</div><div id="deleg"></div></div><aside id="changes" aria-label="개정 전후"></aside></div>`,
+    bsc: () => {
+      const b = r.bsc, x = r.exe;
+      let html = "";
+      if (b && b.status === "found" && b.items.length) {
+        html += `<h3 class="sec">기본통칙</h3><p class="intro">${esc(b.edition)}년 판(${ymd(b.effective)} 시행) · 출처: 국세청 국세법령정보시스템${b.notes.map((n) => ` · ${esc(n)}`).join("")}</p>`
+          + `<ul class="list">${b.items.map((it) => `<li class="item"><div class="t">${esc(it.no)} <span class="sub">${esc(it.title)}</span></div>
+          <div class="addendum"><div class="body">${dimRev(esc(it.text))}</div></div></li>`).join("")}</ul>`;
+      }
+      if (x && x.status === "found" && x.total) {
+        // 집행기준은 한 조문에 수십 개일 수 있어 제목만 펼쳐 두고 누르면 본문
+        html += `<h3 class="sec">세법집행기준</h3><p class="intro">${x.notes.map((n) => esc(n)).join(" · ")} · 출처: 국세청 국세법령정보시스템</p>`
+          + `<ul class="list">${x.hits.map((h) => `<li class="item"><details class="exe"><summary><span class="t">${esc(h.no)} <span class="sub">${esc(h.title)}</span></span></summary>
+          <div class="addendum"><div class="body">${esc(unwrap(h.text) || "본문을 뽑지 못했습니다 — 원문 링크를 보세요.")}</div></div>
+          <div class="m"><span>${esc(h.bookTitle)} ${esc(h.rgtYr)}년 판 ${h.page}쪽</span><a href="${esc(h.link)}" target="_blank" rel="noopener">국세법령정보시스템 원문 ↗</a></div></details></li>`).join("")}</ul>`;
+      }
+      return html || missBox(b && b.status !== "found" ? b : { message: "이 조문의 기본통칙 · 집행기준이 없습니다." });
+    },
+    addenda: () => {
+      if (ad.status !== "found") return missBox(ad);
+      // 고유 경과조치 없음(개정 공포마다 한 줄)은 자주 고친 조문에서 수십 줄이라 접어 둔다
+      const nst = ad.notes.filter((n) => n.code === "no_specific_transition");
+      const head = `<p class="intro">이 조문을 가리키는 부칙과, 이 조문을 고친 공포의 일반 적용례 · 경과조치입니다. 어느 규정이 적용되는지는 적용례 · 경과조치를 함께 보세요.${ad.searchedFrom ? ` (${ymd(ad.searchedFrom)} 이후 공포분 — 그 전은 조문 번호 체계가 달라 뺐습니다)` : ""}</p>`
+        + ad.notes.filter((n) => n.code !== "no_specific_transition").map((n) => `<p class="intro">※ ${esc(n.message)}</p>`).join("")
+        + (nst.length ? `<details class="intro"><summary>※ 이 조문 고유 경과조치가 없는 개정 ${nst.length}건</summary>${nst.map((n) => `<p class="intro">${esc(n.message)}</p>`).join("")}</details>` : "");
+      if (!ad.addenda.length) return head + `<div class="card muted">이 조문을 언급한 부칙이 없습니다.</div>`;
+      const kindPill = (k) => k === "경과조치" ? "red" : k === "적용례" ? "green" : k === "시행일" ? "accent" : "";
+      return head + `<ul class="list">${ad.addenda.map((x) => `<li class="item addendum">
+        <div class="t"><span class="pill ${kindPill(x.kind)}">${esc(x.kind)}</span> ${esc(x.heading.replace(/^부칙\s*/, "부칙 "))} ${esc(x.provision)}${x.title ? ` <span class="sub">${esc(x.title)}</span>` : ""}</div>
+        <div class="body">${esc(x.text.replace(/^제\d+조(의\d+)?\([^)]*\)\s*/, ""))}</div></li>`).join("")}</ul>`;
+    },
+    rulings: () => {
+      if (ru.status !== "found") return missBox(ru);
+      if (!ru.hits.length) return `<div class="card muted">${esc(ru.notes.join(" ") || "이 조문을 다룬 재결례 · 판례가 없습니다.")}</div>`;
+      return `<p class="intro">이 조문을 관련법령 · 참조조문으로 적은 사건입니다 (최신순${ru.total > ru.hits.length ? `, ${ru.total.toLocaleString()}건 중 ${ru.hits.length}건` : ""}). 더 좁히려면 검색어에 낱말을 더해 키워드로 찾으세요.</p>`
+        + `<ul class="list">${ru.hits.map((h) => caseRow({
+          href: `?doc=${h.src}:${h.id}&q=${encodeURIComponent(h.caseNo)}`,
+          title: esc(h.title),
+          body: h.summary ? `<div class="s">${esc(h.summary)}</div>` : "",
+          // 재결례 · 판례가 섞여 나오므로 종류를 끝에 적는다
+          outcome: h.outcome, label: h.srcLabel.replace("조세심판원 ", ""), caseNo: h.caseNo, date: h.date, tag: h.tag,
+          extra: [h.outcome ? h.srcLabel.replace("조세심판원 ", "") : "", h.oldVersionNote].filter(Boolean).join(" · "),
+        })).join("")}</ul>`;
+    },
+    history: () => `<div class="loading">연혁을 모으는 중… (처음엔 몇 초 걸립니다)</div>`,
+  };
+  // 조문 탭: 본문을 먼저 보여주고, 개정 전후 정보는 뒤이어 붙인다(연혁을 모으는 데 1~2초)
+  let tl;
+  // 3단: 이 조문과 연결된 법률 · 시행령 · 시행규칙 조문
+  const loadDeleg = async () => {
+    let d;
+    try { d = await api(`/api/delegated?law=${encodeURIComponent(a.law)}&article=${encodeURIComponent(a.article)}&asOf=${encodeURIComponent(query.asOf)}`); } catch { return; }
+    const $d = $pane.querySelector("#deleg");
+    if (!$d || d.status !== "found") return;
+    const groups = [["법률", d.법률], ["시행령", d.시행령], ["시행규칙", d.시행규칙]].filter(([, xs]) => xs && xs.length);
+    if (!groups.length) return;
+    const suffix = query.asOfFrom === "today" ? "" : " " + query.asOf;
+    $d.innerHTML = `<div class="deleg">${groups.map(([lv, xs]) => `<div><span class="faint">${lv}</span> ${xs.slice(0, 8).map((x) =>
+      `<a class="dchip" href="?q=${encodeURIComponent(x.law + " " + x.article + suffix)}" title="${esc(x.law)} · ${esc((x.relations || []).join(", "))}">${esc(x.article)} ${esc(x.title || "")}</a>`).join("")}${xs.length > 8 ? `<span class="faint">외 ${xs.length - 8}</span>` : ""}</div>`).join("")}</div>`;
+  };
+  const decorateTimeline = async () => {
+    try { tl = tl || await api(`/api/timeline?law=${encodeURIComponent(a.law)}&article=${encodeURIComponent(a.article)}&asOf=${encodeURIComponent(query.asOf)}`); }
+    catch { return; }
+    loadDeleg();
+    if (tl.status !== "found" || !$pane.querySelector("#lawText")) return;
+    const { band, cards } = timelineHtml(tl, lawQ);
+    $pane.querySelector("#band").innerHTML = band;
+    $pane.querySelector("#lawText").innerHTML = lawTextHtml(a.text, tl.marks);
+    // 개정 전후 · 부칙은 옆 칸에 접어 둔다(본문을 넓게 읽다가 필요할 때만 편다). 펴 둔 상태는 이 브라우저에 기억한다.
+    const n = (cards.match(/class="chcard"/g) || []).length;
+    $pane.querySelector("#changes").innerHTML = cards ? `<h3>개정 전후</h3>${cards}<div class="faint">본문의 밑줄은 바뀐 글자 · 노란 표시는 부칙에서 적용 시기를 정하는 구절</div>` : "";
+    const $two = $pane.querySelector(".two");
+    const setOpen = (open) => {
+      $two.classList.toggle("solo", !open || !cards);
+      const $t = $pane.querySelector("#chgToggle");
+      if ($t) { $t.textContent = open ? "개정 전후 접기" : `개정 전후 · 부칙 펴기 (${n})`; $t.setAttribute("aria-expanded", String(open)); }
+      try { localStorage.setItem("showChanges", open ? "1" : "0"); } catch {}
+    };
+    if (cards) {
+      $pane.querySelector("#band").insertAdjacentHTML("beforeend", `<div class="chgbar"><button class="btn-soft" id="chgToggle"></button><span class="faint">본문의 밑줄 친 글자를 눌러도 열립니다</span></div>`);
+      let open = false;
+      try { open = localStorage.getItem("showChanges") === "1"; } catch {}
+      setOpen(open);
+      $pane.querySelector("#chgToggle").onclick = () => setOpen($two.classList.contains("solo"));
+    }
+    $pane.querySelectorAll("mark.chg").forEach((el) => el.onclick = () => {
+      const card = $pane.querySelector(`#c${tl.marks[+el.dataset.k].from}`);
+      if (!card) return;
+      setOpen(true);
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 1400);
+    });
+    $pane.querySelectorAll("button[data-cmp]").forEach((el) => el.onclick = async () => {
+      const slot = el.closest(".chcard").querySelector(".diff-slot");
+      if (slot.innerHTML) { slot.innerHTML = ""; el.textContent = "전체 비교"; return; }
+      const [before, after] = el.dataset.cmp.split("|");
+      slot.innerHTML = `<div class="diff">비교하는 중…</div>`; el.textContent = "접기";
+      slot.firstChild.innerHTML = await diffHtml(a.law, a.article, before, after);
+    });
+    $pane.querySelectorAll("button[data-tab]").forEach((el) => el.onclick = () => show(el.dataset.tab));
+  };
+  const show = async (t) => {
+    $main.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+    $pane.innerHTML = panes[t]();
+    const u = new URL(location.href); u.searchParams.set("tab", t); history.replaceState({}, "", u);
+    if (t === "text") return decorateTimeline();
+    if (t !== "history") return;
+    const h = await api(`/api/history?law=${encodeURIComponent(a.law)}&article=${encodeURIComponent(a.article)}`);
+    if (h.status !== "found") { $pane.innerHTML = missBox(h); return; }
+    const cur = a.version.effectiveDate;
+    $pane.innerHTML = `<p class="intro">조문 글자가 바뀐 시점입니다(최신순). 날짜를 누르면 그때 시행본을 봅니다. ${ymd(h.coveredFrom)} 이전은 받아 두지 않았습니다.</p><div class="card">`
+      + h.periods.map((p, i) => {
+        const on = p.from <= cur && (!p.until || cur <= p.until);
+        const older = h.periods[i + 1];
+        const retitled = older && !older.absent && !p.absent && older.title && p.title && older.title.replace(/\s/g, "") !== p.title.replace(/\s/g, "");
+        return `<div class="period ${on ? "cur" : ""}"><span class="d"><a href="#" data-d="${dash(p.from)}">${ymd(p.from)}</a> ~ ${p.until ? ymd(p.until) : ""}</span>
+          <span class="${p.absent ? "faint" : ""}">${p.absent ? "조문 없음" : esc(p.title) || "(제목 없음)"}</span>
+          ${on ? `<span class="pill accent">지금 보는 시행본</span>` : ""}
+          ${p.status === "시행예정" ? `<span class="pill warn">시행예정</span>` : ""}
+          ${p.revisionType === "전부개정" ? `<span class="pill red">법 전부개정 · 이 앞은 다른 조문일 수 있음</span>` : retitled ? `<span class="pill red">제목 변경 · 이 앞은 다른 조문일 수 있음</span>` : ""}
+          ${older && !older.absent && !p.absent ? `<button class="link" data-before="${dash(older.until || older.from)}" data-after="${dash(p.from)}">달라진 곳</button>` : ""}</div>`;
+      }).join("") + `</div>`;
+    $pane.querySelectorAll("a[data-d]").forEach((el) => el.onclick = (e) => { e.preventDefault(); search(`${lawQ} ${el.dataset.d}`); });
+    $pane.querySelectorAll("button[data-before]").forEach((el) => el.onclick = async () => {
+      const row = el.closest(".period");
+      const open = row.querySelector(".diff");
+      if (open) { open.remove(); el.textContent = "달라진 곳"; return; }
+      const box = document.createElement("div");
+      box.className = "diff"; box.textContent = "비교하는 중…";
+      row.appendChild(box); el.textContent = "접기";
+      box.innerHTML = await diffHtml(a.law, a.article, el.dataset.before, el.dataset.after);
+    });
+  };
+  $main.querySelectorAll(".tab").forEach((b) => b.onclick = () => show(b.dataset.t));
+  show(initial);
+}
+
+// ── 신구조문 비교 ─────────────────────────────────────
+async function diffHtml(law, article, before, after) {
+  const r = await api(`/api/compare?law=${encodeURIComponent(law)}&article=${encodeURIComponent(article)}&before=${before}&after=${after}`);
+  if (!r.diff) return missBox(r.before.status !== "found" ? r.before : r.after);
+  const head = `<div class="h">${ymd(r.before.version.effectiveDate)} 시행본 → ${ymd(r.after.version.effectiveDate)} 시행본 <span>· <del>지워진 글자</del> <ins>새 글자</ins></span></div>`;
+  return head + diffLinesHtml(r.diff, r.tablesSkipped);
+}
+
+// 비교 줄 그리기. 바뀌지 않은 줄이 길게 이어지면 접는다(첫 줄과 바뀐 줄 앞뒤 한 줄만 남김)
+function diffLinesHtml(lines, tablesSkipped) {
+  const changed = (l) => l && l.t !== "same";
+  const keep = lines.map((l, i) => i === 0 || changed(l) || changed(lines[i - 1]) || changed(lines[i + 1]));
+  const show = (x) => esc(x.split(TABLE_ROW).join("표 · ").split(FORMULA_ROW).join("산식 · "));
+  let html = "";
+  let folded = 0;
+  lines.forEach((l, i) => {
+    if (!keep[i]) { folded++; return; }
+    if (folded) { html += `<div class="fold">… 바뀌지 않은 ${folded}줄</div>`; folded = 0; }
+    if (l.t === "mod") html += `<div class="l">${l.segs.map((s) => s.t === "same" ? dimRev(show(s.s)) : s.t === "add" ? `<ins>${show(s.s)}</ins>` : `<del>${show(s.s)}</del>`).join("")}</div>`;
+    else html += `<div class="l ${l.t}"><span class="lk">${l.t === "del" ? "전" : l.t === "add" ? "후" : ""}</span>${show(l.s)}</div>`;
+  });
+  if (folded) html += `<div class="fold">… 바뀌지 않은 ${folded}줄</div>`;
+  if (!lines.some((l) => l.t !== "same")) html += `<div class="fold">조문 글자는 같습니다(표기 차이만 있음).</div>`;
+  if (tablesSkipped) html += `<div class="fold">이 조문의 표는 한쪽 시행본에 그림으로만 있어 비교하지 않았습니다.</div>`;
+  return html;
+}
+
+// ── 행정규칙(고시 · 훈령 · 예규) ─────────────────────────
+async function renderRule(id, asOf) {
+  $app.innerHTML = `${topBar("")}<main class="wrap"><div class="loading">여는 중…</div></main>`;
+  const $main = $app.querySelector("main");
+  const r = await api(`/api/rule?id=${encodeURIComponent(id)}${asOf ? "&asOf=" + encodeURIComponent(asOf) : ""}`);
+  if (r.status !== "found") { $main.innerHTML = missBox(r); return; }
+  document.title = `${r.name} - 세법 검색`;
+  const versions = [...r.versions].reverse();
+  const verSel = versions.length > 1
+    ? `<span class="faint">다른 시행본:</span> <select id="ruleVer">${versions.map((v) => `<option value="${esc(v.effective)}" ${v.serial === r.serial ? "selected" : ""}>${ymd(v.effective)} 시행${v.revision ? " · " + esc(v.revision) : ""}</option>`).join("")}</select>`
+    : "";
+  const files = r.attachments.map((f) => `<a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(" · ");
+  $main.innerHTML = `<a class="back" href="#" onclick="event.preventDefault(); history.back()">← 뒤로</a>
+    <div class="card head"><h2>${esc(r.name)}</h2>
+      <div class="meta"><span class="pill accent">${esc(r.kind || "행정규칙")}</span>${r.org ? `<span>${esc(r.org)}</span>` : ""}<span class="dot">${ymd(r.issued)} 발령</span><span class="dot">${ymd(r.effective)} 시행</span>
+        ${r.current ? `<span class="pill green">현행</span>` : r.abolished ? `<span class="pill red">폐지 ${ymd(r.abolished)}</span>` : `<span class="pill">연혁</span>`}</div>
+      <div class="actions"><a href="${esc(r.link)}" target="_blank" rel="noopener">법제처 원문 ↗</a>${verSel}</div>
+      ${r.notes.map((n) => `<div class="sync">※ ${esc(n)}</div>`).join("")}</div>
+    ${r.articles.length ? `<div class="card" style="margin-top:14px"><div class="law-text">${lawTextHtml(r.articles.join("\n"))}</div></div>` : `<div class="note">${r.reason ? "이 규칙은 조문이 없고 내용이 아래 제 · 개정 이유와 첨부파일에 있습니다." : "이 규칙은 조문 없이 첨부파일로만 공개되어 있습니다."}</div>`}
+    ${r.reason ? `<p class="intro" style="margin-top:18px">제 · 개정 이유 <span class="faint">· 법제처 원문 그대로</span></p><div class="card"><div class="addn">${esc(r.reason)}</div></div>` : ""}
+    ${r.annexes.length ? `<p class="intro" style="margin-top:18px">별표 · 서식</p><ul class="list">${r.annexes.map((a) => `<li class="item"><div class="t">${esc(a.title)}</div><div class="m">${a.pdf ? `<a href="${esc(a.pdf)}" target="_blank" rel="noopener">PDF</a>` : ""}${a.file ? `<a href="${esc(a.file)}" target="_blank" rel="noopener">파일</a>` : ""}</div></li>`).join("")}</ul>` : ""}
+    ${files ? `<p class="intro" style="margin-top:18px">첨부파일</p><div class="card">${files}</div>` : ""}
+    ${r.addenda ? `<p class="intro" style="margin-top:18px">부칙</p><div class="card"><div class="addn">${markTriggers(r.addenda)}</div></div>` : ""}`;
+  const sel = $main.querySelector("#ruleVer");
+  if (sel) sel.onchange = () => go({ rule: id, asOf: sel.value.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3") });
+}
+
+// ── 개정 한 건: 개정이유 · 바뀐 조문 · 부칙 ─────────────
+async function renderAmendment(key) {
+  const [law, p] = key.split("|");
+  $app.innerHTML = `${topBar("")}<main class="wrap"><div class="loading">개정 내용을 모으는 중…</div></main>`;
+  const $main = $app.querySelector("main");
+  const r = await api(`/api/amendment?law=${encodeURIComponent(law)}&p=${encodeURIComponent(p)}`);
+  if (r.status !== "found") { $main.innerHTML = missBox(r); return; }
+  document.title = `${r.law} ${ymd(r.promulgationDate)} 개정 - 세법 검색`;
+  const total = r.groups.reduce((n, g) => n + g.changes.length, 0);
+  const reason = r.reason.filter((l) => l.trim() && !/^\[.*\]$/.test(l.trim())).map((l) => {
+    const t = l.trim();
+    if (/^◇/.test(t)) return `<h3 class="rh">${esc(t.replace(/^◇\s*/, ""))}</h3>`;
+    if (/^<.*>$/.test(t)) return `<div class="faint">${esc(t)}</div>`;
+    if (/^[가-하]\.\s/.test(t)) return `<div class="rk">${esc(t)}</div>`;
+    return `<div class="rb">${esc(t)}</div>`;
+  }).join("");
+  $main.innerHTML = `<div class="card head">
+      <h2>${esc(r.law)} <span class="sub">${esc(r.revisionType || "개정")}</span></h2>
+      <div class="meta"><span>${ymd(r.promulgationDate)} 공포</span>${r.number ? `<span class="dot">제${esc(r.number)}호</span>` : ""}<span class="dot">바뀐 조문 ${total}개</span>
+        ${r.groups.map((g) => `<a class="pill accent" href="#g${g.effectiveDate}">${ymd(g.effectiveDate)} 시행</a>`).join("")}</div></div>
+    ${reason ? `<div class="card reason" style="margin-top:14px">${reason}</div>` : ""}
+    ${r.groups.map((g) => `<p class="intro" id="g${g.effectiveDate}" style="margin-top:22px">${ymd(g.effectiveDate)} 시행 · 바뀐 조문 ${g.changes.length}개 <span class="faint">(${g.previous ? ymd(g.previous) + " 시행본과 비교" : "첫 시행본"} · 같은 날 시행된 다른 법 개정분이 함께 보일 수 있음)</span></p>
+      ${g.changes.map((c) => `<div class="chcard"><div class="chh"><b><a href="?q=${encodeURIComponent(r.law + " " + c.article + " " + dash(g.effectiveDate))}">${esc(c.article)}</a></b> <span class="muted">${esc(c.title)}</span> <span class="pill ${c.kind === "신설" ? "green" : c.kind === "삭제" ? "red" : ""}">${c.kind}</span></div>
+        <div class="diff">${diffLinesHtml(c.diff, c.tablesSkipped)}</div></div>`).join("")}`).join("")}
+    ${r.addenda ? `<p class="intro" style="margin-top:22px">부칙 <span class="faint">· 노란 표시는 적용 시기를 정하는 구절</span></p><div class="card"><div class="addn">${markTriggers(r.addenda)}</div></div>` : ""}`;
+}
+
+// ── 목차 ──────────────────────────────────────────────
+function renderToc($main, r) {
+  const { query, toc } = r;
+  if (toc.status !== "found") { $main.innerHTML = missBox(toc); return; }
+  document.title = `${toc.law} 목차 - 세법 검색`;
+  const suffix = query.asOfFrom === "today" ? "" : " " + query.asOf;
+  $main.innerHTML = `<div class="card head"><h2>${esc(toc.law)} <span class="sub">목차</span></h2>
+    <div class="meta"><span>${asOfText(query)}</span><span class="dot">${ymd(toc.version.effectiveDate)} 시행본</span></div></div>
+    <div class="card toc">${toc.items.map((it) => it.kind === "heading"
+      ? `<div class="h">${esc(it.title.replace(/\s*<[^>]*>\s*$/, ""))}</div>`
+      : `<div class="a ${it.deleted ? "del" : ""}"><span class="no">${esc(it.article)}</span><a href="?q=${encodeURIComponent(toc.law + " " + it.article + suffix)}">${esc(it.deleted ? "삭제" : it.title || "(제목 없음)")}</a></div>`).join("")}</div>
+    <div id="annexList"></div>`;
+  // 별표 · 서식(있으면)
+  api(`/api/annexes?law=${encodeURIComponent(toc.law)}&asOf=${query.asOf}`).then((ax) => {
+    if (ax.status !== "found") return;
+    const live = ax.annexes.filter((x) => !x.deleted);
+    if (!live.length) return;
+    const tables = live.filter((x) => x.kind === "별표");
+    const forms = live.filter((x) => x.kind !== "별표");
+    const list = (xs) => `<ul class="list">${xs.map((x) => annexItem({ ...x, law: toc.law }, [], query.asOfFrom === "today" ? "" : query.asOf)).join("")}</ul>`;
+    $main.querySelector("#annexList").innerHTML = `<p class="intro" style="margin-top:22px">별표 ${tables.length} · 서식 ${forms.length}</p>`
+      + (tables.length ? list(tables) : "")
+      + (forms.length ? `<details class="card" style="margin-top:10px"><summary>서식 ${forms.length}개 보기</summary>${list(forms)}</details>` : "");
+  }).catch(() => {});
+}
+
+// 별표 · 서식 한 건(목록용): 제목 · 개정 · 내려받기
+function annexItem(x, terms, asOf) {
+  const key = encodeURIComponent(`${x.law}|${x.label}`);
+  const files = [x.files?.pdf && `<a href="${esc(x.files.pdf)}" target="_blank" rel="noopener">PDF</a>`, x.files?.hwp && `<a href="${esc(x.files.hwp)}" target="_blank" rel="noopener">HWP</a>`].filter(Boolean).join(" · ");
+  return `<li class="item go"><div class="t"><a href="?annex=${key}${asOf ? "&asOf=" + asOf : ""}">${esc(x.law)} ${esc(x.label)} <span class="sub">${highlight(x.title, terms)}</span></a></div>
+    <div class="m">${x.revision ? `<span>${esc(x.revision)}</span>` : ""}${files ? `<span>내려받기 ${files}</span>` : ""}</div></li>`;
+}
+
+async function renderAnnex(key, asOf) {
+  const [law, label] = key.split("|");
+  $app.innerHTML = `${topBar("")}<main class="wrap"><div class="loading">여는 중…</div></main>`;
+  const $main = $app.querySelector("main");
+  const r = await api(`/api/annex?law=${encodeURIComponent(law)}&label=${encodeURIComponent(label)}${asOf ? "&asOf=" + asOf : ""}`);
+  if (r.status !== "found") { $main.innerHTML = missBox(r); return; }
+  const x = r.annex;
+  // 첫 줄 "■ 법인세법 시행규칙 [별표 5] <개정 …>"은 제목과 겹치므로 뺀다
+  const body = (x.text || "").split("\n").filter((l, i) => !(i === 0 && l.startsWith("■"))).join("\n");
+  document.title = `${r.law} ${x.label} - 세법 검색`;
+  const files = [x.files?.pdf && `<a href="${esc(x.files.pdf)}" target="_blank" rel="noopener">PDF 내려받기</a>`, x.files?.hwp && `<a href="${esc(x.files.hwp)}" target="_blank" rel="noopener">HWP 내려받기</a>`].filter(Boolean).join("");
+  $main.innerHTML = `<a class="back" href="#" onclick="event.preventDefault(); history.back()">← 뒤로</a>
+    <div class="card head"><h2>${esc(r.law)} ${esc(x.label)} <span class="sub">${esc(x.title)}</span></h2>
+      <div class="meta"><span>${r.asOf} 기준</span><span class="dot">${ymd(r.version.effectiveDate)} 시행본</span>${x.revision ? `<span class="pill">${esc(x.revision)}</span>` : ""}</div>
+      <div class="actions">${files}<a href="?q=${encodeURIComponent(r.law)}">${esc(r.law)} 목차</a></div></div>
+    ${body.trim() ? `<div class="card" style="margin-top:14px"><div class="law-text">${lawTextHtml(body)}</div></div>` : `<div class="note">이 ${esc(x.kind)}는 글자로 된 내용이 없어 파일로만 볼 수 있습니다.</div>`}`;
+}
+
+// ── 사건번호 ───────────────────────────────────────────
+function renderCase($main, r) {
+  const docs = r.results.flatMap((c) => c.docs);
+  if (docs.length === 1 && r.results.length === 1) { go({ doc: `${docs[0].src}:${docs[0].id}`, q: qParam() }, true); return; }
+  $main.innerHTML = r.results.map((c) => c.docs.length
+    ? `<ul class="list">${c.docs.map((d) => docItem(d)).join("")}</ul>`
+    : `<div class="note"><div class="title">${esc(c.key)} — 찾지 못함</div>${esc(c.message)}</div>`).join("");
+}
+
+function docItem(d, terms) {
+  const bare = (x) => x.replace(/[…\s]/g, "");
+  // 요약이 제목을 되풀이하면 숨긴다. 예규는 받아 둔 요지(gist)를 보여주고, 아직이면 "요지 받는 중".
+  const snippet = d.snippet && !bare(d.title).includes(bare(d.snippet)) ? d.snippet : "";
+  const gist = d.src === "ntsCgmExpc" ? (d.gist ? `<div class="s">${highlight(clip(d.gist, 180), terms)}</div>` : `<div class="s faint" data-wait="${d.id}">요지를 받는 중…</div>`) : "";
+  return caseRow({
+    href: `?doc=${d.src}:${d.id}&q=${encodeURIComponent(qParam())}`,
+    title: highlight(d.title, terms),
+    body: (snippet ? `<div class="s">${highlight(snippet, terms)}</div>` : "") + gist,
+    outcome: d.outcome, label: SRC_LABEL[d.src], caseNo: d.caseNo, date: d.date, tag: d.tag,
+  });
+}
+
+// 사건 한 줄: 맨 앞에 결과(없으면 종류), 가운데 제목 · 요지, 끝에 번호 · 날짜. 줄 전체가 눌린다.
+function caseRow(o) {
+  const lead = o.outcome || o.label || "";
+  const tail = [ymd(o.date), o.tag, o.extra].filter(Boolean).map(esc).join(" · ");
+  return `<li class="item go row"><span class="oc ${o.outcome && WIN.test(o.outcome) ? "win" : ""}">${esc(lead)}</span>
+    <div><div class="t"><a href="${esc(o.href)}">${o.title}</a></div>${o.body || ""}</div>
+    <div class="rm">${esc(o.caseNo || "")}<br>${tail}</div></li>`;
+}
+
+// ── 키워드 ─────────────────────────────────────────────
+function renderKeyword($main, r, tab) {
+  const { query } = r;
+  const terms = query.terms.split(" ");
+  const all = ["articles", "bsc", "exe", "annexes", "ttSpecialDecc", "prec", "ntsDcs", "ntsCgmExpc", "admrul", "expc", "detc"].filter((s) => r[s]);
+  const total = (s) => (r[s].status === "not_available" ? 0 : r[s].total);
+  // 0건인 종류는 탭을 숨긴다(모두 0건이면 조문 탭 하나만 남겨 "없습니다"를 보여준다)
+  const sections = query.sources ? all : all.filter((s) => total(s) > 0).length ? all.filter((s) => total(s) > 0) : all.slice(0, 1);
+  const count = (s) => (r[s].status === "not_available" ? 0 : r[s].total);
+  const first = tab && sections.includes(tab) ? tab : sections.find((s) => count(s) > 0) || sections[0];
+  const range = query.since || query.until ? `<p class="intro">${query.since ? query.since : ""} ~ ${query.until ? query.until : ""} 에 나온 것만</p>` : "";
+  // 종류 고르기: 넓은 화면은 왼쪽 메뉴, 좁은 화면은 본문 위 탭(같은 .tab 단추)
+  $main.innerHTML = `<div class="tabs narrow">${sections.map((s) => `<button class="tab" data-t="${s}">${SRC_LABEL[s]}<span class="n">${count(s).toLocaleString()}</span></button>`).join("")}</div>
+    ${range}<div id="pane"></div>`;
+  const $side = document.getElementById("sideExtra");
+  if ($side) $side.innerHTML = `<div class="sgroup"><div class="sh">종류</div>${sections.map((s) => `<button class="sitem small tab" data-t="${s}"><span>${SRC_LABEL[s]}</span><span class="n">${count(s).toLocaleString()}</span></button>`).join("")}</div>`;
+  const $pane = $main.querySelector("#pane");
+  const shown = {};
+  const base = {};   // 걸러 보기 전 칩(건수)을 고정해 둔다
+  const filter = {}; // 섹션별 { tag, outcome }
+  const itemsHtml = (s, res) => s === "articles"
+    ? res.hits.map((h) => `<li class="item go"><div class="t"><a href="?q=${encodeURIComponent(h.law + " " + h.article)}">${esc(h.law)} ${esc(h.article)} <span class="sub">${highlight(h.title, terms)}</span></a></div><div class="s">${highlight(h.snippet, terms)}</div></li>`).join("")
+    : s === "annexes" ? res.hits.map((h) => annexItem(h, terms)).join("")
+    : s === "bsc" ? res.hits.map((h) => `<li class="item go"><div class="t"><a href="?q=${encodeURIComponent(`${h.law} ${h.article || ""}`.trim())}&tab=bsc">${esc(h.law)} 기본통칙 ${esc(h.no)} <span class="sub">${highlight(h.title, terms)}</span></a></div>
+        <div class="s">${highlight(h.snippet, terms)}</div></li>`).join("")
+    : s === "exe" ? res.hits.map((h) => `<li class="item go"><div class="t"><a href="?exe=${encodeURIComponent(h.sn)}&book=${encodeURIComponent(h.bookTitle)}&q=${encodeURIComponent(qParam())}">${esc(h.law)} 집행기준 ${esc(h.no)} <span class="sub">${highlight(h.title, terms)}</span></a></div>
+        <div class="s">${highlight(h.snippet, terms)}</div><div class="m"><span class="pill">${esc(h.bookTitle)}</span><span>${esc(h.rgtYr)}년 판</span></div></li>`).join("")
+    : s === "admrul" ? res.hits.map((h) => `<li class="item go"><div class="t"><a href="?rule=${encodeURIComponent(h.id)}">${highlight(h.name, terms)}</a></div>
+        ${h.snippet && h.snippet.replace(/[…\s]/g, "") !== h.name.replace(/\s/g, "") ? `<div class="s">${highlight(h.snippet, terms)}</div>` : ""}
+        <div class="m"><span class="pill">${esc(h.kind || "행정규칙")}</span>${h.current ? `<span class="pill green">현행</span>` : h.abolished ? `<span class="pill red">폐지 ${ymd(h.abolished)}</span>` : ""}${h.org ? `<span>${esc(h.org)}</span>` : ""}<span>${ymd(h.effective)} 시행</span></div></li>`).join("")
+    : res.hits.map((h) => docItem(h, terms)).join("");
+  const show = (s) => {
+    $app.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.t === s));
+    const u = new URL(location.href); u.searchParams.set("tab", s); history.replaceState({}, "", u);
+    const res = r[s];
+    if (res.status === "not_available") { $pane.innerHTML = missBox(res); return; }
+    shown[s] = res.hits.length;
+    let html = `<div class="rhead"><h1>${SRC_LABEL[s]}</h1><span class="faint">"${esc(query.terms)}" · ${res.total.toLocaleString()}건</span></div>`;
+    if (res.facets && (res.facets.tag.length > 1 || res.facets.outcome.length > 1)) {
+      base[s] = base[s] || res.facets;
+      const f = filter[s] || {};
+      const chip = (key, v, n) => `<button class="fchip ${f[key] === v ? "on" : ""}" data-k="${key}" data-v="${esc(v)}">${esc(v)}<span class="n">${n.toLocaleString()}</span></button>`;
+      html += `<div class="facets">${base[s].outcome.length > 1 ? `<div>${base[s].outcome.map((x) => chip("outcome", x.value, x.n)).join("")}</div>` : ""}${base[s].tag.length > 1 ? `<div>${base[s].tag.slice(0, 8).map((x) => chip("tag", x.value, x.n)).join("")}</div>` : ""}</div>`;
+    }
+    if (s === "articles" && res.total) html += `<p class="intro">오늘 시행 중인 조문에서 찾았습니다. 제목에 든 것이 먼저입니다.</p>`;
+    if (res.total === 0) {
+      html += `<div class="card"><div class="muted">"${esc(query.terms)}"가 모두 들어 있는 ${SRC_LABEL[s]}이(가) 없습니다.</div>`;
+      if (res.suggestions?.length) html += `<div style="margin-top:8px">이렇게 찾아보세요: ${res.suggestions.slice(0, 4).map((x) => `<a href="?q=${encodeURIComponent(x.query + (query.sources ? " " + SRC_LABEL[s] : ""))}">${esc(x.query)} (${x.total.toLocaleString()})</a>`).join(" · ")}</div>`;
+      else if (terms.length > 1) html += `<div class="faint" style="margin-top:6px">모든 낱말이 들어 있어야 찾습니다. 낱말을 줄이거나 바꿔 보세요.</div>`;
+      html += `</div>`;
+    }
+    html += `<ul class="list">${itemsHtml(s, res)}</ul>`;
+    if (res.total > shown[s]) html += `<div class="more"><button class="btn-soft" id="moreBtn">더 보기 · ${shown[s].toLocaleString()} / ${res.total.toLocaleString()}</button></div>`;
+    $pane.innerHTML = html;
+    const fq = () => { const f = filter[s] || {}; return (f.tag ? `&tag=${encodeURIComponent(f.tag)}` : "") + (f.outcome ? `&outcome=${encodeURIComponent(f.outcome)}` : ""); };
+    $pane.querySelectorAll(".fchip").forEach((el) => el.onclick = async () => {
+      const f = { ...(filter[s] || {}) };
+      f[el.dataset.k] = f[el.dataset.k] === el.dataset.v ? undefined : el.dataset.v;
+      filter[s] = f;
+      el.classList.add("busy");
+      r[s] = (await api(`/api/search?q=${encodeURIComponent(qParam())}&section=${s}${fq()}`))[s];
+      $app.querySelectorAll(`.tab[data-t="${s}"] .n`).forEach((n) => { n.textContent = r[s].total.toLocaleString(); });
+      show(s);
+    });
+    const mb = $pane.querySelector("#moreBtn");
+    if (mb) mb.onclick = async () => {
+      mb.disabled = true; mb.textContent = "불러오는 중…";
+      const more = await api(`/api/search?q=${encodeURIComponent(qParam())}&section=${s}&offset=${shown[s]}${fq()}`);
+      res.hits = res.hits.concat(more[s].hits);
+      const y = window.scrollY; show(s); window.scrollTo(0, y);
+    };
+    if (s === "ntsCgmExpc") fillGists(res);
+  };
+  // 예규 요지: 서버가 뒤에서 받는 중이면 잠시 뒤 다시 물어 채운다(한 건에 2초쯤, 최대 1분 남짓)
+  let gistTries = 0;
+  const fillGists = (res) => {
+    if (!res.hits.some((h) => !h.gist) || gistTries >= 5) return;
+    const wait = [6000, 12000, 20000, 30000, 45000][gistTries++];
+    setTimeout(async () => {
+      if (!$pane.querySelector("[data-wait]")) return; // 다른 탭 · 화면으로 옮겼으면 그만
+      let fresh;
+      try { fresh = (await api(`/api/search?q=${encodeURIComponent(qParam())}&section=ntsCgmExpc`)).ntsCgmExpc; } catch { return; }
+      const byId = new Map(fresh.hits.map((h) => [h.id, h.gist]));
+      for (const h of res.hits) if (!h.gist && byId.get(h.id)) h.gist = byId.get(h.id);
+      $pane.querySelectorAll("[data-wait]").forEach((el) => {
+        const g = byId.get(el.dataset.wait);
+        if (g) { el.outerHTML = `<div class="s">${highlight(clip(g, 180), terms)}</div>`; }
+      });
+      fillGists(res);
+    }, wait);
+  };
+  $app.querySelectorAll(".tab").forEach((b) => b.onclick = () => show(b.dataset.t));
+  show(first);
+}
+
+// ── 문서(재결례 · 판례 · 예규) ─────────────────────────
+function linkRefs(text) {
+  // 「소득세법」 제97조의2 → 검색 링크
+  return esc(text).replace(/「([^」]{2,40})」\s*((?:시행령|시행규칙)\s*)?제(\d+)조(의\d+)?/g, (m, law, sub, no, br) => {
+    const q = `${law}${sub ? " " + sub.trim() : ""} ${no}조${br || ""}`;
+    return `<a href="?q=${encodeURIComponent(q)}">${m}</a>`;
+  });
+}
+
+// 문단은 서버가 나눠 보낸다(src/search/docText.ts). 여기서는 빠진 표만 알린다:
+// 결정문의 숫자 표는 법제처 자료에 들어 있지 않은 경우가 많다 — 표 제목(＜표1＞ …)은 있는데 표가 그만큼 없으면 그렇다고 밝힌다.
+function missingTablesNote(text, link) {
+  // 표 제목 줄 바로 다음이 표가 아니면 그 표는 자료에 없는 것이다
+  const blocks = blocksOf(text);
+  let captions = 0, missing = 0;
+  blocks.forEach((b, i) => {
+    if (b.kind !== "text") return;
+    const lines = b.lines.filter((l) => l.trim());
+    lines.forEach((l, k) => {
+      if (!/^[＜<]표\s?\d+[＞>]\s/.test(l)) return;
+      captions++;
+      const followedByTable = k === lines.length - 1 && blocks[i + 1] && blocks[i + 1].kind === "table";
+      if (!followedByTable) missing++;
+    });
+  });
+  // 원문자(①②…) 같은 기호가 법제처 자료에서 "????"로 깨져 온 경우
+  const garbled = /\?{3,}/.test(text);
+  // 칸이 '(내용없음)' · 틀 자리표시('@f_str2#')뿐 — 질문 모드(materials.ts shape)도 같은 기준으로 "요지만 봄"으로 친다
+  const blank = /^\(?내용없음\)?$|^$/.test(text.replace(/@f_\w*#/g, "").replace(/\s/g, ""));
+  if (!missing && !garbled && !blank) return "";
+  const where = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">원문</a>` : "위의 「조세심판원 원문 찾기」로 연 결정문 원문";
+  const parts = [];
+  if (blank) parts.push(`받아 온 자료에 이 칸의 내용이 비어 있습니다('(내용없음)' · 틀 자리표시 — 법제처 자료 결함).`);
+  if (missing) parts.push(`이 글의 표 ${captions}개 가운데 ${missing}개는 받아 온 자료에 들어 있지 않습니다(법제처가 글로 된 표만 제공). 표 제목만 남아 있습니다.`);
+  if (garbled) parts.push(`일부 기호(①② 같은 원문자 등)가 받아 온 자료에서 "????"로 깨져 있습니다.`);
+  return `<div class="note" style="margin-top:14px">${parts.join(" ")} 정확한 내용은 ${where}에서 확인하세요.</div>`;
+}
+
+// ── 세법집행기준 한 항목 ─────────────────────────────────
+async function renderExe(sn, book, q) {
+  $app.innerHTML = `${topBar(q)}<main class="wrap"><div class="loading">여는 중…</div></main>`;
+  const $main = $app.querySelector("main");
+  const d = await api(`/api/exe?sn=${encodeURIComponent(sn)}&book=${encodeURIComponent(book)}`);
+  if (d.status !== "found") { $main.innerHTML = missBox(d); return; }
+  const it = d.item, h = d.hit;
+  document.title = `집행기준 ${it.no} - 세법 검색`;
+  const lawQ = `${it.law} ${h.lawArticle}`;
+  $main.innerHTML = `<a class="back" href="#" onclick="event.preventDefault(); history.back()">← 뒤로</a>
+    <div class="card doc">
+      <div class="meta"><span class="pill accent">집행기준</span><span>${esc(it.no)}</span><span class="dot">${esc(it.bookTitle)} ${esc(it.rgtYr)}년 판 ${it.page}쪽</span></div>
+      <h2>${esc(it.title)}</h2>
+      <div class="actions"><button class="link" id="copyBtn">번호 · 제목 · 본문 복사</button>
+        ${h.lawArticle ? `<a href="?q=${encodeURIComponent(lawQ)}">${esc(lawQ)} 보기</a>` : ""}
+        ${h.decreeArticle ? `<a href="?q=${encodeURIComponent(`${it.law} 시행령 ${h.decreeArticle}`)}">시행령 ${esc(h.decreeArticle)} 보기</a>` : ""}
+        <a href="${esc(h.link)}" target="_blank" rel="noopener">국세법령정보시스템 원문 ↗</a>
+        <span class="faint">출처: 국세청 국세법령정보시스템 (taxlaw.nts.go.kr)</span></div>
+      <section><div class="body lead-box">${esc(unwrap(it.text) || "본문을 뽑지 못했습니다 — 원문 링크를 보세요.")}</div></section>
+      ${d.notes.map((n) => `<div class="sync">※ ${esc(n)}</div>`).join("")}
+    </div>`;
+  $main.querySelector("#copyBtn").onclick = () => copy(`집행기준 ${it.no} ${it.title} (${it.bookTitle} ${it.rgtYr}년 판)\n${unwrap(it.text)}`);
+}
+
+const ROLE_LABEL = { taxpayer: "청구인 주장", agency: "처분청 의견", judge: "심판원 판단" }; const COURT_LABEL = { taxpayer: "원고 주장", agency: "피고 주장", judge: "법원 판단" };
+// 문서 한 칸. 이유 · 전문은 읽기 보기(제목 · 목차 · 긴 문장 줄 나눔 · 누구의 말인지 색 띠 · 결론 문장 표시)로 그리고,
+// "원문 그대로"로 바꿔 볼 수 있다.
+function sectionHtml(s, i, link, lead, court) { const L = court ? COURT_LABEL : ROLE_LABEL;
+  const head = `<h3>${esc(s.label)}`;
+  if (s.label === "관련법령" || s.label === "참조조문") return `<section>${head}</h3><div class="body ${lead}">${linkRefs(s.text)}</div></section>`;
+  if (!s.blocks) return `<section>${head}</h3><div class="body ${lead}">${docBodyHtml(s.text)}</div></section>`;
+  const heads = s.blocks.map((b, k) => ({ b, k })).filter((x) => x.b.t === "h1");
+  const toc = heads.length >= 2
+    ? `<nav class="dtoc" aria-label="${esc(s.label)} 목차">${heads.map(({ b, k }) => `<button class="fchip" data-go="s${i}b${k}">${esc(b.lines[0].replace(/^\d{1,2}\.\s?/, ""))}</button>`).join("")}</nav>`
+    : "";
+  const blockHtml = (b, k) =>
+    b.t === "table" ? tableHtml(b.lines)
+    : b.t === "h1" ? `<h4 class="dh1" id="s${i}b${k}">${esc(b.lines[0])}</h4>`
+    : b.t === "h2" ? `<h5 class="dh2">${esc(b.lines[0])}</h5>`
+    : `<p class="dp">${b.lines.map((l, j) => `<span class="${j ? "cl" : ""}">${b.key && b.key.includes(j) ? `<mark class="key">${esc(l)}</mark>` : esc(l)}</span>`).join("")}</p>`;
+  // 같은 쪽의 말이 이어지는 덩어리를 한 띠로 묶는다
+  let read = "";
+  let open = "";
+  s.blocks.forEach((b, k) => {
+    const role = b.role || "";
+    if (role !== open) {
+      if (open) read += `</div>`;
+      if (role) read += `<div class="role r-${role}" aria-label="${L[role]}">`;
+      open = role;
+    }
+    read += blockHtml(b, k);
+  });
+  if (open) read += `</div>`;
+  const roles = [...new Set(s.blocks.map((b) => b.role).filter(Boolean))];
+  const hasKey = s.blocks.some((b) => b.key);
+  const legend = roles.length
+    ? `<div class="rlegend">${["taxpayer", "agency", "judge"].filter((r) => roles.includes(r)).map((r) => `<span class="lg r-${r}">${L[r]}</span>`).join("")}${hasKey ? `<span class="lg"><span class="key">형광 표시</span>는 판단을 맺는 문장</span>` : ""}<span class="faint">제목과 문장 끝말로 고른 훑어보기용 표시입니다</span></div>`
+    : "";
+  return `<section class="rsec">${head} <button class="link rawToggle" aria-pressed="false">원문 그대로 보기</button></h3>${toc}
+    <div class="read">${legend}${read}</div><div class="body raw" hidden>${docBodyHtml(s.text)}</div>${missingTablesNote(s.text, link)}</section>`;
+}
+
+// 조세심판원 원문 찾기: 재결례의 표 · 특수문자는 법제처 자료에 빠져 있고 원본은 조세심판원 누리집에 있다.
+// 그쪽 문서 번호를 우리가 알 수 없고(사건번호 검색도 안 됨) 자동 수집은 robots.txt가 막으므로,
+// 사람이 누르면 제목 + 결정일로 그쪽 검색을 새 창에 띄운다(대개 그 한 건이 나온다).
+function tribunalSearchForm(d) {
+  const day = d.date && d.date.length === 8 ? dash(d.date) : "";
+  const fields = { collections: "out_judge", searchType: "basic", taxDivs: "basic", txtKeyword: d.title, txtFromDate: day, txtToDate: day, taxClassify: "00", taxCategory: "00", decisionClassify: "S500" };
+  return `<form class="actform" method="post" action="https://www.tt.go.kr/mUser/dem/searchDemList.do" target="_blank" rel="noopener">${Object.entries(fields).map(([k, v]) => `<input type="hidden" name="${k}" value="${esc(v)}">`).join("")}<button title="조세심판원 누리집에서 이 사건을 제목과 결정일로 찾습니다. 표 · 특수문자가 온전한 원문을 보고 내려받을 수 있습니다.">조세심판원 원문 찾기 ↗</button></form>`;
+}
+
+async function renderDoc(key, q) {
+  const [src, id] = key.split(":");
+  $app.innerHTML = `${topBar(q)}<main class="wrap"><div class="loading">여는 중…</div></main>`;
+  const $main = $app.querySelector("main");
+  const d = await api(`/api/doc?src=${encodeURIComponent(src)}&id=${encodeURIComponent(id)}`);
+  if (d.status !== "found") { $main.innerHTML = missBox(d); return; }
+  document.title = `${d.caseNo || d.title} - 세법 검색`;
+  const summary = d.sections.find((s) => s.label === "요지" || s.label === "판결요지");
+  const leadLabels = ["주문", "요지", "회신", "회답", "판시사항", "판결요지", "결정요지"];
+  $main.innerHTML = `<a class="back" href="#" onclick="event.preventDefault(); history.back()">← 뒤로</a>
+    <div class="card doc">
+      <div class="meta"><span class="pill accent">${esc(SRC_LABEL[d.src])}</span>${d.outcome ? `<span class="pill ${WIN.test(d.outcome) ? "green" : ""}">${esc(d.outcome)}</span>` : ""}<span>${esc(d.caseNo)}</span><span class="dot">${ymd(d.date)}</span>${d.tag ? `<span class="dot">${esc(d.tag)}</span>` : ""}</div>
+      <h2>${esc(d.title)}</h2>
+      <div class="actions"><button class="link" id="copyBtn">번호 · 제목${summary ? " · 요지" : ""} 복사</button>${d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">${d.src === "ntsCgmExpc" || d.source ? "국세법령정보시스템 원문 ↗" : "법제처 원문 ↗"}</a>` : ""}${d.hasBody && d.sections.some((s) => s.text.length > 600) ? `<button class="link" id="aiCaseBtn" hidden>AI 요약</button>` : ""}${d.src === "ttSpecialDecc" ? tribunalSearchForm(d) : ""}${(d.src === "ntsCgmExpc" && d.hasBody) || d.source ? `<span class="faint">출처: 국세청 국세법령정보시스템 (taxlaw.nts.go.kr)</span>` : ""}</div>
+      <div id="aiCase"></div>
+      ${d.sections.map((s, i) => sectionHtml(s, i, d.link, leadLabels.includes(s.label) ? "lead-box" : "", d.src === "prec" || d.src === "ntsPrec")).join("")}
+      ${d.hasBody ? "" : `<div class="note" style="margin-top:20px">${d.src === "ntsCgmExpc" || d.source ? `본문을 가져오지 못했습니다${d.fetchError ? ` (${esc(d.fetchError)})` : ""}. 위 링크에서 원문을 보세요.` : "이 판례는 목록만 있고 본문은 받지 못했습니다. 위 링크에서 원문을 보세요."}</div>`}
+    </div>`;
+  $main.querySelector("#copyBtn").onclick = () => copy(`${d.caseNo} (${ymd(d.date)}) ${d.title}${summary ? `\n${summary.text}` : ""}`);
+  // AI 요약 단추: AI를 쓸 수 있을 때만 보인다. 공개된 결정문 원문만 보낸다.
+  const $aiBtn = $main.querySelector("#aiCaseBtn");
+  if ($aiBtn) {
+    getStatus().then((s) => { if (s && s.ai && s.ai.on) $aiBtn.hidden = false; });
+    $aiBtn.onclick = async () => {
+      const $box = $main.querySelector("#aiCase");
+      $aiBtn.disabled = true;
+      $box.innerHTML = `<div class="card ai" style="margin-top:14px"><div class="loading">AI가 원문을 읽고 정리하는 중… 10~30초쯤 걸립니다</div></div>`;
+      let r;
+      try { r = await aiPost("/api/ai/case", { src, id }); } catch (e) { r = { status: "not_available", message: `요약하지 못했습니다. ${e.message}` }; }
+      $box.innerHTML = aiCaseHtml(r);
+      $aiBtn.disabled = false;
+    };
+  }
+  // 목차: 그 제목으로 / 원문 그대로 ↔ 읽기 보기
+  $main.querySelectorAll("[data-go]").forEach((el) => el.onclick = () => document.getElementById(el.dataset.go)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  $main.querySelectorAll(".rawToggle").forEach((el) => el.onclick = () => {
+    const sec = el.closest("section");
+    const toRaw = sec.querySelector(".raw").hidden;
+    sec.querySelector(".raw").hidden = !toRaw;
+    sec.querySelector(".read").hidden = toRaw;
+    const toc = sec.querySelector(".dtoc");
+    if (toc) toc.hidden = toRaw;
+    el.textContent = toRaw ? "읽기 보기로" : "원문 그대로 보기";
+    el.setAttribute("aria-pressed", String(toRaw));
+  });
+}
+
+// ── 질문 모드(?view=ask · ?view=ask&id=) ─────────────────
+// 답 하나에 5~10분 걸린다. 보내면 작업 번호를 받아 주소에 넣고(창을 닫았다 와도 이어진다) 5초마다 상태를 묻는다.
+// 쓰던 질문은 이 탭에만(sessionStorage), 로그인한 사람별로 잠시 둔다 — 가리기 전 글이라 브라우저에 오래 남기지 않고, 로그아웃하면 지운다.
+const ASK_DRAFT = "sebeop.askDraft:";
+let askUser = "";
+const draftGet = () => { try { return sessionStorage.getItem(ASK_DRAFT + askUser) || ""; } catch { return ""; } };
+const draftSet = (v) => { try { v ? sessionStorage.setItem(ASK_DRAFT + askUser, v) : sessionStorage.removeItem(ASK_DRAFT + askUser); } catch {} };
+document.addEventListener("submit", (e) => {
+  if (!(e.target instanceof HTMLFormElement) || e.target.getAttribute("action") !== "/logout") return;
+  try { for (const k of Object.keys(sessionStorage)) if (k.startsWith(ASK_DRAFT)) sessionStorage.removeItem(k); } catch {}
+});
+const askKst = (iso) => (iso ? new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+const askWon = (n) => `${Math.round(Number(n) || 0).toLocaleString()}원`;
+const askElapsed = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60}초`; };
+let askTimer;
+
+async function renderAsk(id) {
+  clearTimeout(askTimer);
+  document.title = "질문 - 세법 검색";
+  $app.innerHTML = `${topBar("")}<main class="wrap"><div id="askMain"><div class="loading">불러오는 중…</div></div><div id="askList" style="margin-top:18px"></div></main>`;
+  // 쓰던 질문은 사람별로 둔다 — 어느 화면에서 들어와도(지난 질문 · 새로 고침) 먼저 누구인지 안다
+  const $m = document.getElementById("askMain");
+  const s = await getStatus();
+  if (!$m.isConnected) return; // 기다리는 사이 다른 화면으로 갔다
+  askUser = (s && s.user) || "";
+  if (id) askJob(id, 0); else askForm();
+  askList(id);
+}
+
+async function askForm() {
+  const $m = document.getElementById("askMain");
+  // 한도 · 열쇠는 바뀔 수 있어 매번 새로 묻는다
+  const s = await api("/api/status").catch(() => undefined);
+  if (!$m.isConnected) return;
+  askUser = (s && s.user) || "";
+  const ai = s && s.ai;
+  const off = !ai || !ai.on;
+  $m.innerHTML = `<div class="card head"><h2>질문 <span class="sub">논점 검토</span></h2>
+      <div class="meta">근거 조문 · 부칙 · 통칙 · 예규 · 재결례 · 판례를 받아 둔 원문에서 찾아 읽고 검토 의견을 씁니다. 답에 나온 조문 · 사건번호는 원문 목록과 대조해 함께 보여 줍니다.</div></div>
+    ${off ? `<div class="note"><div class="title">지금은 질문할 수 없습니다</div>${esc((ai && ai.message) || "서버 상태를 확인하지 못했습니다.")}</div>` : ""}
+    <div class="card askform"><form id="askForm">
+      <textarea name="question" aria-label="질문" placeholder="사실관계 · 질의 · 견해(갑설 · 을설 …)를 그대로 붙여 넣으세요." ${off ? "disabled" : ""}>${esc(draftGet())}</textarea>
+      <div class="askopts">
+        <label>기준일 <input type="date" name="asOf" ${off ? "disabled" : ""}></label>
+        <label><input type="checkbox" name="deep" ${off ? "disabled" : ""}> 심층 검토(Fable — 더 비쌈)</label>
+        <button class="aibtn" ${off ? "disabled" : ""}>보내기</button>
+      </div>
+      <div class="notice">기준일(양도일 · 증여일 · 과세기간 종료일 등)은 선택입니다. 비우면 질문에서 정하고, 가정했으면 답에 밝힙니다.</div>
+      <div class="notice">질문은 AI 회사(Anthropic)로 전송됩니다. <b>고객 이름 · 주민번호 · 사업자번호는 넣지 마세요</b>(번호는 자동으로 가리지만 이름은 못 가립니다). 답변에는 수 분이 걸리며 질문 한 건에서도 AI를 여러 번 호출합니다. ${s?.billing?.mode==='prepaid'?`호출별 사용료를 선불 잔액에서 차감합니다. 잔액이 부족하면 답변 도중 멈출 수 있습니다. <a href="/account">요금·잔액 확인</a>`:'비용은 사용량에 따라 달라집니다.'}</div>
+      <div class="askmsg"></div>
+    </form></div>`;
+  const $f = $m.querySelector("#askForm");
+  $f.question.addEventListener("input", () => draftSet($f.question.value));
+  $f.onsubmit = async (e) => {
+    e.preventDefault();
+    const $msg = $f.querySelector(".askmsg");
+    const body = { question: $f.question.value.trim(), ...($f.asOf.value && { asOf: $f.asOf.value }), deep: $f.deep.checked };
+    const say = (t, extra = "") => { $msg.innerHTML = `<div class="note"><div class="title">보내지 못했습니다</div>${esc(t)}${extra}</div>`; };
+    if (!body.question) return say("질문을 적어 주세요.");
+    if (new TextEncoder().encode(JSON.stringify(body)).length > 16 * 1024) return say("질문이 너무 깁니다. 한글 약 5,000자까지 보낼 수 있습니다.");
+    const $b = $f.querySelector(".aibtn");
+    $b.disabled = true;
+    let r;
+    try {
+      const res = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json", "x-sebeop-ai": "1" }, body: JSON.stringify(body) });
+      if (res.status === 401) { location.href = "/login"; return; }
+      const text = await res.text();
+      try { r = JSON.parse(text); } catch { r = { status: "not_available", message: text || `서버 오류(${res.status})` }; }
+    } catch (err) { r = { status: "not_available", message: `서버에 닿지 못했습니다. ${err.message}` }; }
+    $b.disabled = false;
+    if (r.status === "started") { draftSet(""); return go({ view: "ask", id: r.id }); }
+    say(r.message || "확인할 수 없습니다.", r.reason === "busy" && r.id ? ` <a href="?view=ask&id=${encodeURIComponent(r.id)}">진행 중인 질문 보기 →</a>` : "");
+  };
+}
+
+// fails: 잇따라 상태를 못 받은 횟수. 연결이 잠깐 끊겨도 멈추지 않고 간격을 늘려 다시 묻는다(최대 1분).
+async function askJob(id, fails) {
+  const $m = document.getElementById("askMain");
+  const here = () => $m.isConnected && new URLSearchParams(location.search).get("id") === id;
+  let r;
+  try {
+    const res = await fetch(`/api/ask?id=${encodeURIComponent(id)}`);
+    if (res.status === 401) { location.href = "/login"; return; }
+    // 4xx(주소가 막힘 · 잘못된 요청)는 다시 물어도 같다 — 그 이유를 그대로 보여 주고 멈춘다. 연결 끊김 · 5xx만 다시 묻는다.
+    if (res.status >= 400 && res.status < 500) {
+      let msg = "";
+      try { msg = (await res.json()).message || ""; } catch {}
+      r = { status: "not_available", message: msg || `요청이 거절되었습니다(${res.status}).` };
+    } else if (!res.ok) throw new Error(`서버 오류(${res.status})`);
+    else r = await res.json();
+  } catch (e) {
+    if (!here()) return;
+    const wait = Math.min(60_000, 5000 * 2 ** Math.min(fails, 4));
+    const note = `<div class="note askretry"><div class="title">상태를 받지 못했습니다</div>${esc(e.message || "")} — ${Math.round(wait / 1000)}초 뒤에 다시 확인합니다. 답은 서버에서 계속 만들고 있을 수 있습니다.</div>`;
+    const $old = $m.querySelector(".askretry");
+    if ($old) $old.outerHTML = note; else $m.insertAdjacentHTML("afterbegin", note);
+    askTimer = setTimeout(() => { if (here()) askJob(id, fails + 1); }, wait);
+    return;
+  }
+  if (!here()) return;
+  const qBox = r.question ? `<details class="card askq"${r.status === "running" ? " open" : ""}><summary>질문 ${r.asOf ? `· 기준일 ${esc(r.asOf)}` : "· 기준일 없음"}${r.deep ? " · 심층 검토" : ""} · ${esc(askKst(r.startedAt))}</summary><div class="qtext">${esc(r.question)}</div></details>` : "";
+  if (r.status === "running") {
+    const took = `${askElapsed(Date.now() - Date.parse(r.startedAt))} 지남`;
+    // 이미 그려 둔 진행 화면이면 지난 시간만 바꾼다(펼친 질문 · 고른 글자를 그대로 둔다)
+    if ($m.dataset.running === id) {
+      $m.querySelector(".askel").textContent = took;
+      const $retry = $m.querySelector(".askretry");
+      if ($retry) $retry.remove();
+    } else {
+      $m.dataset.running = id;
+      $m.innerHTML = `<div class="card head"><h2>검토 중 <span class="sub askel">${esc(took)}</span></h2></div>
+        <div class="card askrun"><div class="loading" style="padding:24px 0">조문 · 예규 · 선례를 읽는 중… 보통 5~10분 걸립니다</div>
+        <div class="notice">이 창을 닫아도 서버에서 계속 만듭니다. 나중에 "질문"의 지난 질문 목록에서 다시 열 수 있습니다.</div></div>${qBox}`;
+    }
+    askTimer = setTimeout(() => { if (here()) askJob(id, 0); }, 5000);
+    return;
+  }
+  delete $m.dataset.running;
+  // 끝났으면 목록의 상태도 새로
+  askList(id);
+  if (r.status === "failed") {
+    $m.innerHTML = `<div class="card head"><h2>답을 만들지 못했습니다</h2></div>
+      <div class="note bad"><div class="title">실패</div>${esc(r.error || "")}<div class="faint">${billingFoot(r)}</div></div>
+      ${qBox}<div class="actions" style="margin-top:14px"><button class="link" id="askRetry">이 질문을 다시 쓰기 →</button></div>`;
+    $m.querySelector("#askRetry").onclick = () => { draftSet(r.question); go({ view: "ask" }); };
+    return;
+  }
+  if (r.status !== "done") {
+    $m.innerHTML = `<div class="note"><div class="title">확인할 수 없음</div>${esc(r.message || "그 질문을 찾지 못했습니다.")} <a href="?view=ask">새 질문 →</a></div>`;
+    return;
+  }
+  $m.innerHTML = `<div class="card head"><h2>검토 결과</h2>
+      <div class="meta"><span>${esc(askKst(r.startedAt))}</span>${r.asOf ? `<span class="pill">기준일 ${esc(r.asOf)}</span>` : `<span class="pill warn">기준일 없음 — 답에서 정한 날짜를 확인하세요</span>`}${r.deep ? `<span class="pill accent">심층 검토</span>` : ""}<a href="?view=ask">새 질문 →</a></div></div>
+    ${r.unsaved ? `<div class="note bad"><div class="title">저장되지 않은 답</div>${esc(r.unsaved)}</div>` : ""}
+    ${qBox}
+    ${askWarn(r.check)}
+    <div class="card"><div class="askbar"><button class="btn-soft" id="askCopy">답 전체 복사</button><span class="faint">AI가 쓴 검토이며 세무사의 검수가 필요합니다</span></div>
+      <div class="md">${mdHtml(r.text || "")}</div></div>
+    ${verifyBox(r.check)}
+    <div class="card"><div class="faint">AI가 쓴 검토이며 세무사의 검수가 필요합니다.<br>
+      모델 ${esc(r.model)}${r.servedBy && r.servedBy.length && r.servedBy.join() !== r.model ? ` (실제 응답 ${esc(r.servedBy.join(", "))})` : ""} · 프롬프트 ${esc(r.promptVersion)} · 자료 동기화 ${esc(r.syncedAt || "알 수 없음")} · 도구 호출 ${(r.toolCalls || []).length}회 · ${esc(askElapsed(r.durationMs || 0))}<br>
+      ${billingFoot(r)}</div></div>`;
+  $m.querySelector("#askCopy").onclick = () => copy(r.text || "");
+}
+
+// ── 인용 경고 시작 (tests/ask.test.ts가 이 사이를 떼어 돌린다)
+// 대조 기준일을 어디서 정했는지(CLAUDE.md 2 — 가정했으면 밝힌다)
+const askAsOfNote = (c) => (c.asOfFrom === "tools" ? `기준일을 주지 않아 답이 조문을 조회한 기준일(${c.asOf})로 대조` : c.asOfFrom === "today" || (c.asOfAssumed && !c.asOfFrom) ? `기준일을 주지 않아 오늘(${c.asOf}) 시행본으로 대조` : "");
+
+// 확인에 실패한 인용을 답 위에서 먼저 알린다
+function askWarn(c) {
+  if (!c) return "";
+  const pres = c.precedents || [];
+  const bad = (c.citations || []).filter((x) => x.status === "missing").length + pres.filter((x) => x.status === "not_found").length;
+  const gist = pres.filter((x) => !x.opened && x.gistOnly).length;
+  const unopened = pres.filter((x) => !x.opened && !x.gistOnly).length;
+  // 열지 않았지만 받아 둔 원문이 있던 것 — 그중 답이 '원문 미확인 · 요지만 확인'이라 적은 것(CLAUDE.md 9: 줄여야 할 '확인할 수 없음')
+  const could = pres.filter((x) => !x.opened && x.couldOpen);
+  const said = could.filter((x) => x.saidUnverified).length;
+  const parts = [];
+  if (bad) parts.push(`<div class="note bad"><div class="title">원문에서 확인되지 않은 인용 ${bad}건</div>답 아래 "인용 대조"에 목록이 있습니다. 이 인용은 지어냈거나 다른 시점의 조문일 수 있으니 쓰기 전에 원문을 확인하세요.${c.asOfAssumed ? ` <span class="faint">(${esc(askAsOfNote(c))} — 다른 시점의 조문이면 "원문에 없음"으로 나올 수 있습니다)</span>` : ""}</div>`);
+  if (unopened || gist) parts.push(`<div class="note"><div class="title">원문을 열어 보지 않은 선례 ${unopened + gist}건</div>${gist ? `${gist}건은 본문을 받아 두지 못했거나 자료에 이유가 비어 있어 제목 · 요지만 봤습니다. ` : ""}요지만 보고 쓴 것일 수 있습니다. 사실관계가 같은지는 원문 이유에서 확인하세요.${could.length ? `<div>그중 받아 둔 원문이 있어 열 수 있었던 것 ${could.length}건${said ? `(답이 '원문 미확인'이라 적은 것 ${said}건)` : ""} — 아래 "인용 대조"에서 눌러 바로 원문을 볼 수 있습니다.</div>` : ""}</div>`);
+  const vlBad = (c.versionLabels || []).filter((x) => x.status === "not_version").length;
+  if (vlBad) parts.push(`<div class="note"><div class="title">그날 시행된 시행본이 없는 시행본 표기 ${vlBad}건</div>조회 기준일을 시행본 날짜로 적었을 수 있습니다. 답 아래 "인용 대조"에 그날 시행 중이던 시행본이 있습니다.</div>`);
+  // '확인하지 못함'이라 적었는데 그 종류의 도구를 한 번도 부르지 않은 것 — 받아 둔 자료로 확인할 수 있었던 것일 수 있다
+  const gaps = c.toolGaps || [];
+  if (gaps.length) parts.push(`<div class="note"><div class="title">도구로 확인하지 않고 '확인하지 못함'이라 적은 것 ${gaps.length}건</div><ul>${gaps.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>훈령 · 고시는 "행정규칙" 검색, 조문은 조문 화면에서 바로 확인할 수 있습니다.</div>`);
+  if (c.errors && c.errors.length) parts.push(`<div class="note"><div class="title">인용 대조를 끝내지 못했습니다</div>${esc(c.errors.join(" · "))}</div>`);
+  return parts.join("");
+}
+
+function verifyBox(c) {
+  if (!c) return `<div class="card vbox"><h3>인용 대조</h3><div class="faint">대조 기록이 없습니다.</div></div>`;
+  const CIT = { ok: ["green", "조문 존재 확인"], ok_latest: ["green", "조문 존재 확인(최신 시행본)"], ok_past: ["warn", "다른 시점 시행본에 있음"], missing: ["red", "원문에 없음"], unverifiable: ["warn", "대조 불가"] };
+  const PRE = { found: ["green", "목록에 있음"], not_found: ["red", "목록에 없음"], not_listed: ["warn", "판례 목록에 없음"], unchecked: ["", "대조 못 함"] };
+  const row = (pill, link, label, note, extra = "") => `<li><span class="pill ${pill[0]}">${esc(pill[1])}</span> <a href="${esc(link)}">${esc(label)}</a>${extra}${note ? `<span class="faint">${esc(note)}</span>` : ""}</li>`;
+  const cits = c.citations || [];
+  const nOk = cits.filter((x) => x.status === "ok" || x.status === "ok_latest").length;
+  const nMiss = cits.filter((x) => x.status === "missing").length;
+  const nUnv = cits.filter((x) => x.status === "unverifiable").length;
+  // 다른 시점 시행본에 있는 인용(개정 전 규정 등)은 그 시점 시행본으로 연다(foundAt)
+  const nPast = cits.filter((x) => x.status === "ok_past").length;
+  const citRow = (x) => row(CIT[x.status] || ["", x.status], `?q=${encodeURIComponent(`${x.law} ${x.article} ${x.foundAt || x.asOf || c.asOf}`)}`, x.cited, [x.asOf && x.asOf !== c.asOf ? `${x.asOf} 시행본으로 대조(답이 이 조문을 조회한 기준일)` : "", x.note].filter(Boolean).join(" · "));
+  const citHtml = c.citations === null ? `<div class="faint">조문 인용을 대조하지 못했습니다.</div>` : !cits.length ? `<div class="faint">답에 조문 인용이 없습니다.</div>`
+    : `<div class="counts"><span class="pill green">조문 존재 확인 ${nOk}</span>${nPast ? `<span class="pill warn">다른 시점 ${nPast}</span>` : ""}<span class="pill ${nMiss ? "red" : ""}">원문에 없음 ${nMiss}</span><span class="pill ${nUnv ? "warn" : ""}">대조 불가 ${nUnv}</span></div>
+      <ul>${cits.filter((x) => x.status === "missing" || x.status === "unverifiable" || x.status === "ok_past").map(citRow).join("")}</ul>
+      ${nOk ? `<details><summary>확인된 조문 ${nOk}건</summary><ul>${cits.filter((x) => x.status === "ok" || x.status === "ok_latest").map(citRow).join("")}</ul></details>` : ""}`;
+  const pres = c.precedents || [];
+  const seen = (x) => (x.opened ? ["", "원문 열어 봄"] : x.gistOnly ? ["warn", "요지만 봄"] : x.couldOpen ? ["warn", "안 열어 봄 · 받아 둔 원문 있음"] : ["warn", "원문 안 열어 봄"]);
+  // 받아 둔 원문이 있으면 그 문서로 바로, 아니면 번호 검색으로
+  const preRow = (x) => row(PRE[x.status] || ["", x.status], !x.opened && x.couldOpen ? `?doc=${x.couldOpen}` : `?q=${encodeURIComponent(x.cited)}`, `${x.kind} ${x.cited}`, x.title ? `${x.title}${x.date ? ` · ${x.date}` : ""}` : "",
+    ` <span class="pill ${seen(x)[0]}">${seen(x)[1]}</span>${x.saidUnverified ? ` <span class="pill">답에 '미확인'</span>` : ""}`);
+  const order = { not_found: 0, not_listed: 1, unchecked: 2, found: 3 };
+  const preHtml = c.precedents === null ? `<div class="faint">사건 · 예규 번호를 대조하지 못했습니다.</div>` : !pres.length ? `<div class="faint">답에 사건 · 예규 번호가 없습니다.</div>`
+    : `<div class="counts"><span class="pill green">목록에 있음 ${pres.filter((x) => x.status === "found").length}</span><span class="pill ${pres.some((x) => x.status === "not_found") ? "red" : ""}">목록에 없음 ${pres.filter((x) => x.status === "not_found").length}</span><span class="pill">원문 열어 봄 ${pres.filter((x) => x.opened).length} / ${pres.length}</span></div>
+      <ul>${[...pres].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || Number(a.opened) - Number(b.opened)).map(preRow).join("")}</ul>`;
+  // 시행본 표기: 그날 시행된 시행본이 있는가(이 기능 전의 기록에는 versionLabels가 없다 — 칸을 숨긴다)
+  const vls = c.versionLabels || [];
+  const vlBad = vls.filter((x) => x.status === "not_version");
+  const vlHtml = c.versionLabels === undefined ? "" : `<h4>시행본 표기</h4>${c.versionLabels === null ? `<div class="faint">시행본 표기를 대조하지 못했습니다.</div>` : !vls.length ? `<div class="faint">답에 날짜를 적은 시행본 표기가 없습니다.</div>`
+    : `<div class="counts"><span class="pill green">맞음 ${vls.filter((x) => x.status === "ok").length}</span><span class="pill ${vlBad.length ? "warn" : ""}">그날 시행본 없음 ${vlBad.length}</span></div>${vlBad.length ? `<ul>${vlBad.map((x) => `<li><span class="pill warn">그날 시행본 없음</span> ${esc(x.law)} ${esc(x.cited)} <span class="faint">${esc(x.note || "")}</span></li>`).join("")}</ul>` : ""}`}`;
+  // 선례 사후 확인: 답이 열지 않은 선례를 코드가 열어 작은 모델이 답의 문장과 대조한 결과(이 기능 전의 기록에는 없다 — 칸을 숨긴다)
+  const pv = c.postVerify;
+  const PV = { 지지: "green", 불일치: "red", 판단불가: "warn", "열지 못함": "" };
+  const pvHtml = pv === undefined ? "" : `<h4>선례 사후 확인</h4>${pv === null ? `<div class="faint">사후 확인을 하지 못했습니다.</div>` : !pv.items.length ? `<div class="faint">대상이 없습니다.</div>`
+    : `<div class="faint">답이 열어 보지 않은 선례 ${pv.items.length}건을 열어, 답이 그 선례에 대해 쓴 문장과 원문을 작은 모델이 대조했습니다. '불일치'는 쓰기 전에 원문을 직접 보세요.</div>
+      <ul>${pv.items.map((i) => `<li><span class="pill ${PV[i.status] || ""}">${esc(i.status)}</span> <a href="?doc=${esc(i.ref)}">${esc(i.cited)}</a>${i.docDate ? `<span class="faint"> · ${esc(i.docDate)}</span>` : ""}${i.note ? `<div class="faint">${esc(i.note)}</div>` : ""}${i.quote ? `<div class="faint">「${esc(i.quote)}」</div>` : ""}</li>`).join("")}</ul>`}`;
+  return `<div class="card vbox"><h3>인용 대조</h3>
+    <div class="faint">답에 나온 번호를 받아 둔 원문 목록과 대조한 결과입니다. 조문은 ${esc(c.asOf)} 시행본 기준${c.asOfAssumed ? `(${esc(askAsOfNote(c))})` : ""}. 조문이 존재한다는 뜻이며, 답변의 결론과 적용 요건은 별도로 검토해야 합니다.</div>
+    <h4>조문 인용</h4>${citHtml}
+    ${vlHtml}
+    <h4>사건 · 예규 번호</h4>${preHtml}
+    ${pvHtml}
+    ${pres.some((x) => x.status === "not_listed") ? `<div class="faint" style="margin-top:6px">"판례 목록에 없음"은 세법 밖 판례이거나 목록에 빠진 사건일 수 있어 없다고 단정하지 않습니다.</div>` : ""}</div>`;
+}
+// ── 인용 경고 끝
+
+async function askList(current) {
+  const $l = document.getElementById("askList");
+  if (!$l) return;
+  let items = [];
+  try { items = (await api("/api/ask/list")).items; } catch { return; }
+  if (!$l.isConnected || !items.length) return;
+  const ST = { running: ["accent", "검토 중"], done: ["green", "끝남"], failed: ["red", "실패"] };
+  $l.innerHTML = `<section class="panel"><div class="ph"><h2>지난 질문</h2><a href="?view=ask">새 질문 →</a></div><ul class="rows">${items.slice(0, 50).map((x) => { const st = ST[x.status] || ["", x.status]; return `<li><a class="rowlink" href="?view=ask&id=${encodeURIComponent(x.id)}"${x.id === current ? ' aria-current="page"' : ""}>
+      <span class="rb"><span class="rt">${esc(x.title)}</span><div class="rs">${esc(askKst(x.startedAt))}${x.deep ? " · 심층" : ""}${x.costKrw !== undefined ? ` · API 원가 추정 ${askWon(x.costKrw)}` : ""}</div></span>
+      <span class="pill ${st[0]}">${esc(st[1])}</span></a></li>`; }).join("")}</ul>${items.length > 50 ? `<div class="foot">최근 50건만 보입니다(모두 ${items.length}건).</div>` : ""}</section>`;
+}
+
+render();
+</script>
+</body>
+</html>

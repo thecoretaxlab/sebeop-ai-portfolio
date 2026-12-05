@@ -1,0 +1,11 @@
+# 배치 파일은 CP949 + CRLF 그대로 둔다(한글 윈도우 cmd용)
+*.bat -text
+# 셸 스크립트는 LF 그대로(서버 · Git Bash에서 실행)
+*.sh text eol=lf
+# 글 파일은 어디서나 LF(윈도우에서 CRLF로 바뀌면 여러 줄 치환 · 셸 스크립트가 깨진다)
+*.ts text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.csv text eol=lf

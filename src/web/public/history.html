@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>내 이용 내역 · 세법 검색</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/activity.css"></head><body>
+<header><a class="brand" href="/"><span>세</span>세법 검색</a><nav><a href="/?view=ask">새 질문</a><a href="/?view=calculators">계산기</a><a href="/account">계정 설정</a><a id="adminLink" href="/admin" hidden>관리자</a></nav></header>
+<main class="history-shell"><p class="sub" id="who">내 기록</p><h1>내 이용 내역</h1><p class="sub">지난 질문과 계산을 다시 찾아보세요. 저장된 결과를 열어도 AI 이용 횟수는 차감되지 않습니다.</p>
+<nav class="view-switch" aria-label="이용 내역 분류"><a data-category="work" href="/history?category=work">질문·계산</a><a data-category="ask" href="/history?category=ask">질문</a><a data-category="calc" href="/history?category=calc">계산·비교</a><a data-category="lookup" href="/history?category=lookup">검색·열람</a><a data-category="feedback" href="/history?category=feedback">내 평가</a><a data-category="all" href="/history?category=all">전체</a></nav>
+<section class="panel"><form id="filters" class="history-filters"><label>기간<select id="days"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option><option value="730">최근 2년</option></select></label><label id="calcLabel">계산기<select id="calc"><option value="">전체 계산기</option><option value="cgt">양도소득세</option><option value="gift">증여세</option><option value="acq">취득세</option><option value="dividend">의제배당</option><option value="compare">경우 비교</option></select></label><label id="queryLabel" hidden>질문 찾기<input class="query-search" id="query" type="search" placeholder="질문 제목으로 찾기" maxlength="100"></label><button id="refresh" class="primary">조회</button></form>
+<p id="notice" class="small-note"></p><p id="message" role="status"></p><p id="range" class="sub" role="status"></p><div class="record-list" id="records"><p class="empty">내역을 불러오는 중입니다.</p></div><button id="more" hidden>이전 내역 더 보기</button></section>
+<footer class="support">이용·충전·환불 문의 <a href="mailto:admin@example.com">admin@example.com</a></footer></main><dialog id="detail"><div class="dialogHead"><h2>저장된 이용 내역</h2><button id="closeDetail">닫기</button></div><div class="dialogBody" id="detailBody"></div></dialog>
+<script src="/assets/activity-ui.js"></script>
+<script>
+const $=id=>document.getElementById(id),{esc}=ActivityUI;
+let category='work',next=null,version=0,selectedId='',questionPage=0,questionRows=[];
+async function api(url){const r=await fetch(url);const d=await r.json();if(!r.ok){if(r.status===401)location.href='/login';throw Error(d.message||'내역을 읽지 못했습니다.')}return d}
+function setCategory(){const p=new URLSearchParams(location.search);category=['work','ask','calc','lookup','feedback','all'].includes(p.get('category'))?p.get('category'):'work';document.querySelectorAll('[data-category]').forEach(a=>{const on=a.dataset.category===category;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('calcLabel').hidden=!['work','calc','all'].includes(category);if($('calcLabel').hidden)$('calc').value='';$('queryLabel').hidden=category!=='ask';$('notice').textContent=category==='ask'?'예전에 저장한 질문과 작성 중인 답변도 이곳에서 확인할 수 있습니다.':'계산은 당시 저장된 입력과 결과를 보여줍니다. 분류와 기간을 선택하면 필요한 내역만 볼 수 있습니다.';}
+async function load(append=false){
+ const current=++version;$('refresh').disabled=$('more').disabled=true;$('message').textContent='';
+ try{
+ let items,count;
+ if(category==='ask'){
+  if(!append){const d=await api('/api/ask/list');if(current!==version)return;const since=Date.now()-Number($('days').value)*86400000,q=$('query').value.replace(/\s/g,'').toLowerCase();questionRows=d.items.filter(x=>Date.parse(x.startedAt)>=since&&x.title.replace(/\s/g,'').toLowerCase().includes(q)).sort((a,b)=>b.startedAt.localeCompare(a.startedAt));questionPage=0;}
+  items=questionRows.slice(questionPage,questionPage+40).map(x=>({id:x.id,questionId:x.id,kind:'ask',preview:x.title,questionStatus:x.status,at:x.startedAt,payload:{},outcome:{status:x.status==='failed'?'error':'found'}}));questionPage+=items.length;count=questionRows.length;next=questionPage<count?'questions':null;
+ }else{
+  const p=new URLSearchParams({category,days:$('days').value,calc:$('calc').value});if(append&&next)p.set('before',next);const d=await api('/api/activity?'+p);if(current!==version)return;items=d.items;count=d.summary.count;next=d.next;if(!d.records.enabled)$('message').textContent='현재 새 이용 기록 저장이 꺼져 있습니다. 관리자에게 문의해 주세요.';
+ }
+ if(current!==version)return;const html=items.map(ev=>ActivityUI.row(ev)).join('');if(append)$('records').insertAdjacentHTML('beforeend',html);else $('records').innerHTML=html||'<p class="empty">선택한 조건의 이용 내역이 없습니다. 기간이나 분류를 바꿔 보세요.</p>';$('range').textContent=`최근 ${$('days').value}일 · 한국 시간 · ${count.toLocaleString()}건`;$('more').hidden=!next;
+ }catch(e){if(current===version){$('message').textContent=e.message;if(!append)$('records').innerHTML='<p class="empty">내역을 불러오지 못했습니다. 조회를 눌러 다시 시도해 주세요.</p>';next=null;$('more').hidden=true;}}
+ finally{if(current===version)$('refresh').disabled=$('more').disabled=false;}
+}
+document.querySelectorAll('[data-category]').forEach(a=>a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.getAttribute('href'));setCategory();load()});window.onpopstate=()=>{setCategory();load()};
+$('filters').onsubmit=e=>{e.preventDefault();load()};$('days').onchange=()=>load();$('calc').onchange=()=>load();$('more').onclick=()=>load(true);
+async function openDetail(id){selectedId=id;$('detailBody').textContent='내역을 불러오는 중입니다.';if(!$('detail').open)$('detail').showModal();try{const d=await api('/api/activity?id='+encodeURIComponent(id));if(selectedId!==id)return;$('detailBody').innerHTML=ActivityUI.detailView(d);const b=$('linkedRecord');if(b)b.onclick=()=>openDetail(b.dataset.id)}catch(e){if(selectedId===id)$('detailBody').textContent=e.message}}
+$('records').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openDetail(b.dataset.id)};$('closeDetail').onclick=()=>$('detail').close();$('detail').onclose=()=>{selectedId='';$('detailBody').textContent=''};
+api('/api/account').then(d=>{$('who').textContent=d.user.displayName+'님의 기록';$('adminLink').hidden=d.user.role!=='admin'}).catch(e=>{$('message').textContent=e.message});setCategory();load();
+</script></body></html>

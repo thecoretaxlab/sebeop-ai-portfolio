@@ -1,0 +1,7 @@
+[Unit]
+Description=Daily Sebeop backup at 03:15 Korean time
+[Timer]
+OnCalendar=*-*-* 03:15:00 Asia/Seoul
+Persistent=true
+[Install]
+WantedBy=timers.target

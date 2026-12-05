@@ -1,0 +1,238 @@
+<title>세법 AI 답변 대조</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap">
+<style>
+:root{
+  --ground:#F6F7F4; --surface:#FFFFFF; --ink:#1A221F; --muted:#5E6A65; --rule:#D8DDD7;
+  --ours:#0E6B5B; --ours-soft:#E3F1EE; --chat:#564A8A; --chat-soft:#ECE9F5;
+  --warn:#A8501A; --warn-soft:#F8E9DD; --ok:#2F7A4F; --code:#EEF1EC;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --serif:"Noto Serif KR","Nanum Myeongjo","Batang",serif;
+  --mono:"IBM Plex Mono","D2Coding",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#111513; --surface:#181D1B; --ink:#E4EAE7; --muted:#98A39E; --rule:#2A322F;
+    --ours:#4FC2AD; --ours-soft:#11302B; --chat:#A99EDC; --chat-soft:#231F38;
+    --warn:#E39A63; --warn-soft:#33231A; --ok:#6CC08D; --code:#1F2523;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#111513; --surface:#181D1B; --ink:#E4EAE7; --muted:#98A39E; --rule:#2A322F;
+  --ours:#4FC2AD; --ours-soft:#11302B; --chat:#A99EDC; --chat-soft:#231F38;
+  --warn:#E39A63; --warn-soft:#33231A; --ok:#6CC08D; --code:#1F2523;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;padding-inline:clamp(16px,3vw,40px);padding-block:28px 64px}
+.wrap{max-width:1360px;margin-inline:auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(24px,3vw,32px);line-height:1.25;margin:0;text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.runmeta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+.dot.ours{background:var(--ours)} .dot.chat{background:var(--chat)}
+.tablebox{overflow-x:auto;border:1px solid var(--rule);background:var(--surface);border-radius:4px}
+table.sum{border-collapse:collapse;width:100%;min-width:900px;font-size:13.5px}
+.sum th,.sum td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+.sum thead th{font-weight:600;font-size:12px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.sum tbody tr{cursor:pointer}
+.sum tbody tr:hover,.sum tbody tr[aria-selected="true"]{background:var(--ground)}
+.sum tbody tr:last-child td{border-bottom:0}
+.sum .num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum .o{color:var(--ours)} .sum .c{color:var(--chat)}
+.pending{color:var(--warn)}
+nav.qnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ground);padding-block:10px;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav.qnav .lbl{font-size:12px;color:var(--muted);letter-spacing:.04em;margin-right:6px}
+nav.qnav button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--rule);padding:5px 12px;border-radius:999px;cursor:pointer}
+nav.qnav button[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+nav.qnav button.off{color:var(--muted);border-style:dashed}
+button:focus-visible,tr:focus-visible,summary:focus-visible{outline:2px solid var(--ours);outline-offset:2px}
+.qhead{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.qtag{font-size:12px;color:var(--muted);letter-spacing:.04em;display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}
+.qtext{font-family:var(--serif);font-weight:500;font-size:clamp(16px,1.5vw,18.5px);line-height:1.75;margin:0;max-width:70ch}
+.probe{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 16px;font-size:13.5px;line-height:1.65}
+.probe h3{margin:0 0 4px;font-size:12px;letter-spacing:.05em;color:var(--warn);font-weight:600}
+.probe p{margin:0 0 8px}.probe p:last-child{margin:0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.ans{background:var(--surface);border:1px solid var(--rule);border-radius:4px;min-width:0}
+.ans header{padding:14px 18px 12px;border-bottom:1px solid var(--rule);border-top:4px solid var(--hue);border-radius:4px 4px 0 0;background:var(--hue-soft)}
+.ans.ours{--hue:var(--ours);--hue-soft:var(--ours-soft)} .ans.chat{--hue:var(--chat);--hue-soft:var(--chat-soft)}
+.ans h2{margin:0;font-size:15px;font-weight:600;color:var(--hue)}
+.ans .who{font-size:12px;color:var(--muted);margin-top:2px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.stats b{font-weight:500;color:var(--ink)} .stats span{color:var(--muted)}
+.stats .bad b{color:var(--warn)}
+.body{padding:6px 18px 18px}
+.md{font-size:14.5px;overflow-wrap:anywhere}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--serif);line-height:1.4;margin:22px 0 8px;text-wrap:balance}
+.md h1{font-size:19px}.md h2{font-size:17px}.md h3{font-size:15.5px}.md h4{font-size:14.5px}
+.md p{margin:10px 0}.md ul,.md ol{padding-left:22px;margin:10px 0}.md li{margin:4px 0}
+.md blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--rule);color:var(--muted)}
+.md code{font-family:var(--mono);font-size:.9em;background:var(--code);padding:1px 5px;border-radius:3px}
+.md pre{background:var(--code);padding:12px 14px;border-radius:4px;overflow-x:auto;line-height:1.55}
+.md pre code{background:none;padding:0}
+.md table{display:block;overflow-x:auto;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+.md th,.md td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+.md th{background:var(--ground);font-weight:600}
+.md hr{border:0;border-top:1px solid var(--rule);margin:18px 0}
+.md strong{font-weight:600}
+details{border-top:1px solid var(--rule);padding:10px 18px;font-size:13px}
+summary{cursor:pointer;font-weight:500;color:var(--muted)}
+details ul{list-style:none;padding:0;margin:10px 0 2px;display:flex;flex-direction:column;gap:5px}
+details li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;overflow-wrap:anywhere}
+.tag{font-family:var(--mono);font-size:11.5px;padding:1px 7px;border-radius:3px;white-space:nowrap;border:1px solid var(--rule);color:var(--muted)}
+.tag.ok{color:var(--ok);border-color:currentColor}.tag.no{color:var(--warn);border-color:currentColor}
+.note{color:var(--muted);font-size:12px;display:block}
+.empty{padding:40px 18px;color:var(--muted);text-align:center}
+.foot{color:var(--muted);font-size:12.5px;max-width:80ch}
+.review{background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--warn);border-radius:4px;padding:18px 20px 8px}
+.review h2{font-family:var(--serif);font-size:20px;margin:0;text-wrap:balance}
+.review .intro{color:var(--muted);font-size:13.5px;margin:6px 0 14px;max-width:80ch}
+.review ol{margin:0;padding:0;list-style:none;counter-reset:rv;display:flex;flex-direction:column}
+.review li.rv{counter-increment:rv;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--rule)}
+.review li.rv::before{content:counter(rv);font-family:var(--mono);font-size:13px;color:var(--warn);font-weight:500;padding-top:2px}
+.review h3{margin:0;font-size:15px;font-weight:600;line-height:1.5}
+.review .why{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.review dl{margin:0 0 8px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:13.5px}
+.review dt{font-weight:600;color:var(--muted);white-space:nowrap}
+.review dd{margin:0}
+.review .ask{font-size:13.5px;background:var(--warn-soft);padding:6px 10px;border-radius:3px;display:inline-block}
+.review .ask b{color:var(--warn);font-weight:600;margin-right:6px}
+.review .go{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.review .go button{font:inherit;font-size:12.5px;color:var(--ink);background:transparent;border:1px solid var(--rule);padding:3px 10px;border-radius:999px;cursor:pointer}
+.review .go button:hover{border-color:var(--ink)}
+.flag{font-size:11.5px;color:var(--warn);border:1px solid currentColor;border-radius:3px;padding:0 6px;margin-left:6px;white-space:nowrap}
+@media (max-width:600px){.review dl{grid-template-columns:minmax(0,1fr)}.review dt{margin-top:4px}}
+
+@media (max-width:900px){.qhead,.cols{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){nav.qnav button{transition:background .12s,color .12s}}
+</style>
+
+<div class="wrap">
+  <div>
+    <h1>같은 질문, 두 가지 답변</h1>
+    <p class="lede">세무 실무 질문을 조문·부칙·재결례를 조회하며 답하는 우리 도구와, 아무 도구 없이 기억만으로 답하는 AI 채팅에 똑같이 넣은 결과입니다. 답변은 받은 그대로이고 고치지 않았습니다.</p>
+    <div class="runmeta" id="runmeta"></div>
+  </div>
+
+  <section class="review" id="review" hidden></section>
+
+  <div class="key">
+    <span><i class="dot ours"></i>우리 도구 — Claude Opus 5 + 조문·부칙·재결례 조회</span>
+    <span><i class="dot chat"></i>AI 채팅 — Claude Fable 5.1, 도구 없음</span>
+  </div>
+
+  <div class="tablebox"><table class="sum" id="sum"></table></div>
+
+  <nav class="qnav" id="qnav" aria-label="문항 선택"><span class="lbl">문항</span></nav>
+
+  <section id="question"></section>
+  <section class="cols" id="cols"></section>
+
+  <p class="foot">검수 의견은 이 페이지에 댓글로 남기시거나, 문항 번호와 함께 메시지로 보내 주시면 됩니다. 조문 확인은 답변에 나온 조문 표기를 기계로 뽑아, 기준일에 시행 중이던 법령 원문에 그 조·항·호가 실제로 있는지 확인한 것입니다. 사건번호는 조세심판원 재결례 전체 목록(14만 건)과 세법 판례 목록(6만 건)에 대조했습니다. “대조 불가”는 법령명 없이 §로만 적혀 어느 법인지 확정할 수 없었던 경우로, 틀렸다는 뜻이 아닙니다. 결론이 맞는지는 이 표로 알 수 없고 세무사 검수가 필요합니다.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+const DATA = /*__DATA__*/null;
+const LABEL = { system: "우리 도구", baseline: "AI 채팅" };
+const WHO = { system: "조문·부칙·재결례를 조회하며 답변", baseline: "도구 없이 기억만으로 답변" };
+const CLS = { system: "ours", baseline: "chat" };
+const CASE = { found: ["있음", "ok"], not_found: ["목록에 없음", "no"], not_listed: ["판례 목록 밖", ""] };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const usd = (n) => "$" + n.toFixed(2);
+const won = (n) => "약 " + (Math.round(n * 1380 / 10) * 10).toLocaleString() + "원";
+const count = (a, st) => (a.cites || []).filter((c) => st.includes(c.status)).length;
+const cases = (a, st) => (a.cases || []).filter((c) => st.includes(c.status)).length;
+
+function md(text) {
+  const html = window.marked ? marked.parse(text, { gfm: true, breaks: false }) : "<pre>" + esc(text) + "</pre>";
+  return window.DOMPurify ? DOMPurify.sanitize(html) : esc(text).replace(/\n/g, "<br>");
+}
+
+function renderMeta() {
+  const done = DATA.questions.filter((q) => q.answers.system && !q.answers.system.failed).length;
+  const total = DATA.questions.reduce((s, q) => s + ["system", "baseline"].reduce((t, v) => t + (q.answers[v]?.cost || 0), 0), 0);
+  $("runmeta").innerHTML = [`실행 ${esc(DATA.run)}`, `프롬프트 ${esc(DATA.promptVersion)}`, `법령 수집일 ${esc(DATA.syncedAt)}`, `${done}/${DATA.questions.length}문항 완료`, `API 비용 합계 ${usd(total)}`].map((t) => `<span>${t}</span>`).join("");
+}
+
+function cell(a) {
+  if (!a) return `<td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>`;
+  if (a.failed) return `<td class="pending" colspan="4">실행 안 됨</td>`;
+  const bad = count(a, ["missing"]);
+  const n = (a.cases || []).length, fake = cases(a, ["not_found"]);
+  return `<td class="num">${usd(a.cost)}</td><td class="num">${a.tools.length}회</td>` +
+    `<td class="num">${count(a, ["ok", "ok_latest"])}/${a.cites.length}${bad ? ` <span class="pending">없음 ${bad}</span>` : ""}</td>` +
+    `<td class="num">${n ? `${cases(a, ["found"])}/${n}${fake ? ` <span class="pending">목록에 없음 ${fake}</span>` : ""}` : "—"}</td>`;
+}
+
+function renderSummary(sel) {
+  const rows = DATA.questions.map((q) => `<tr tabindex="0" data-id="${esc(q.id)}" aria-selected="${q.id === sel}">
+    <td class="num">${esc(q.id)}</td><td>${esc(q.tier)}${reviewIds().has(q.id) ? `<span class="flag">검수</span>` : ""}<br><span class="note">${esc(q.tax)}</span></td>
+    ${cell(q.answers.system)}${cell(q.answers.baseline)}</tr>`).join("");
+  $("sum").innerHTML = `<thead><tr><th rowspan="2">번호</th><th rowspan="2">단계 · 세목</th><th colspan="4" class="o">우리 도구</th><th colspan="4" class="c">AI 채팅</th></tr>
+    <tr><th>비용</th><th>조회</th><th>조문 확인</th><th>사건번호</th><th>비용</th><th>조회</th><th>조문 확인</th><th>사건번호</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function answerCard(v, a) {
+  if (!a || a.failed) return `<article class="ans ${CLS[v]}"><header><h2>${LABEL[v]}</h2><div class="who">${WHO[v]}</div></header><div class="empty">${esc(a?.error || "아직 실행하지 않았습니다.")}</div></article>`;
+  const bad = count(a, ["missing"]), unv = count(a, ["unverifiable"]);
+  const na = a.tools.filter((t) => t.status !== "found");
+  const tools = a.tools.length ? `<details><summary>조회 내역 ${a.tools.length}회${na.length ? ` · 확인 불가 ${na.length}` : ""}</summary><ul>${a.tools.map((t) =>
+    `<li><span class="tag ${t.status === "found" ? "ok" : "no"}">${t.status === "found" ? "확인" : "확인 불가"}</span><span>${esc(t.name)}(${esc(t.args)})${t.message ? `<span class="note">${esc(t.message)}</span>` : ""}</span></li>`).join("")}</ul></details>` : "";
+  const cites = `<details><summary>조문 확인 ${a.cites.length}건 · 원문에 있음 ${count(a, ["ok", "ok_latest"])}${bad ? ` · 원문에 없음 ${bad}` : ""}${unv ? ` · 대조 불가 ${unv}` : ""}</summary><ul>${a.cites.map((c) =>
+    `<li><span class="tag ${c.status.startsWith("ok") ? "ok" : c.status === "missing" ? "no" : ""}">${c.status.startsWith("ok") ? "있음" : c.status === "missing" ? "없음" : "대조 불가"}</span><span>${esc(c.cited)}${c.note ? `<span class="note">${esc(c.note)}</span>` : ""}</span></li>`).join("") || "<li><span></span><span class='note'>조문 인용을 찾지 못했습니다.</span></li>"}</ul></details>`;
+  const cs = a.cases || [], fake = cases(a, ["not_found"]);
+  const casesBox = `<details${fake ? " open" : ""}><summary>사건번호 ${cs.length}건${cs.length ? ` · 실재 ${cases(a, ["found"])}` : ""}${fake ? ` · 목록에 없음 ${fake}` : ""}</summary><ul>${cs.map((c) =>
+    `<li><span class="tag ${CASE[c.status][1]}">${CASE[c.status][0]}</span><span>${esc(c.kind)} ${esc(c.cited)}${c.date ? `<span class="note">${esc(c.date)} · ${esc((c.title || "").slice(0, 70))}</span>` : c.status === "not_found" ? `<span class="note">조세심판원 재결례 전체 목록에 없는 번호입니다.</span>` : c.status === "not_listed" ? `<span class="note">세법 판례 목록에 없습니다. 세법 밖 판결이거나 목록 누락일 수 있습니다.</span>` : ""}</span></li>`).join("") || "<li><span></span><span class='note'>사건번호를 쓰지 않았습니다.</span></li>"}</ul></details>`;
+  return `<article class="ans ${CLS[v]}"><header><h2>${LABEL[v]}</h2><div class="who">${WHO[v]} · ${esc(a.model)}</div>
+    <div class="stats"><span><b>${usd(a.cost)}</b> ${won(a.cost)}</span><span><b>${a.seconds}초</b></span><span><b>${a.chars.toLocaleString()}자</b></span><span>조회 <b>${a.tools.length}회</b></span><span class="${bad ? "bad" : ""}">조문 <b>${count(a, ["ok", "ok_latest"])}/${a.cites.length}</b></span><span class="${fake ? "bad" : ""}">사건번호 <b>${cases(a, ["found"])}/${cs.length}</b></span></div>
+    </header><div class="body"><div class="md">${md(a.text)}</div></div>${tools}${cites}${casesBox}</article>`;
+}
+
+function select(id) {
+  const q = DATA.questions.find((x) => x.id === id) || DATA.questions[0];
+  try { localStorage.setItem("q", q.id); } catch (e) {}
+  renderSummary(q.id);
+  $("qnav").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === q.id)));
+  $("question").innerHTML = `<div class="qhead"><div>
+      <div class="qtag"><span>${esc(q.id)}번</span><span>${esc(q.tier)}</span><span>${esc(q.tax)}</span>${q.asOf ? `<span>기준일 ${esc(q.asOf)}</span>` : ""}${reviewIds().has(q.id) ? `<span class="flag">검수 요청 있음</span>` : ""}</div>
+      <p class="qtext">${esc(q.question)}</p></div>
+    <aside class="probe"><h3>이 문항이 보는 것</h3><p>${esc(q.probes)}</p><h3>기대하는 답의 뼈대 (검수 전 초안)</h3><p>${esc(q.expects)}</p></aside></div>`;
+  $("cols").innerHTML = answerCard("system", q.answers.system) + answerCard("baseline", q.answers.baseline);
+}
+
+function renderReview() {
+  const rv = DATA.review;
+  if (!rv || !rv.items?.length) return;
+  const el = $("review");
+  el.hidden = false;
+  el.innerHTML = `<h2>세무사 검수 요청 ${rv.items.length}건</h2><p class="intro">${esc(rv.intro)}</p><ol>${rv.items.map((it) => `<li class="rv"><div>
+    <h3>${esc(it.title)}</h3><p class="why">${esc(it.why)}</p>
+    ${it.sides.length ? `<dl>${it.sides.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
+    <span class="ask"><b>확인해 주실 것</b>${esc(it.ask)}</span>
+    ${it.ids.length ? `<div class="go">${it.ids.map((id) => `<button type="button" data-go="${esc(id)}">${esc(id)}번 답변 보기</button>`).join("")}</div>` : ""}
+  </div></li>`).join("")}</ol>`;
+  el.addEventListener("click", (e) => { const b = e.target.closest("button[data-go]"); if (b) { select(b.dataset.go); $("question").scrollIntoView({ block: "start" }); } });
+}
+
+function reviewIds() {
+  return new Set((DATA.review?.items || []).flatMap((it) => it.ids));
+}
+
+function start() {
+  renderMeta();
+  renderReview();
+  $("qnav").insertAdjacentHTML("beforeend", DATA.questions.map((q) =>
+    `<button type="button" id="q-${esc(q.id)}" data-id="${esc(q.id)}" class="${q.answers.system && !q.answers.system.failed ? "" : "off"}" aria-pressed="false">${esc(q.id)} · ${esc(q.tax)}</button>`).join(""));
+  $("qnav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) select(b.dataset.id); });
+  $("sum").addEventListener("click", (e) => { const r = e.target.closest("tr[data-id]"); if (r) { select(r.dataset.id); $("question").scrollIntoView({ block: "start" }); } });
+  $("sum").addEventListener("keydown", (e) => { if (e.key === "Enter") { const r = e.target.closest("tr[data-id]"); if (r) select(r.dataset.id); } });
+  let first = DATA.questions[0].id;
+  try { first = localStorage.getItem("q") || first; } catch (e) {}
+  select(first);
+}
+start();
+</script>

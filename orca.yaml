@@ -1,0 +1,6 @@
+# Orca 저장소 설정 — 작업 트리(worktree)를 만들 때 Orca가 아래 setup을 그 폴더에서 한 번 실행한다(Windows는 cmd.exe).
+# setup이 하는 일: 주 저장소의 .env 복사 · node_modules를 주 저장소 것에 연결(junction) · 폴더마다 다른 PORT를 .env에 기록.
+# 자세한 것은 docs/작업트리/01-준비.md. 의존성을 바꾸는 작업이면 그 폴더에서 `powershell -File scripts\worktree-setup.ps1 -Install`.
+scripts:
+  setup: |
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\worktree-setup.ps1

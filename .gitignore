@@ -1,0 +1,13 @@
+node_modules/
+.env
+data/raw/
+*.log
+
+# 에이전트 작업용 임시 작업 트리
+.claude/worktrees/
+
+# 임시 실험 스크립트
+scratch/
+
+# 실무 기록 양식의 생성·인쇄 검증 중간 파일
+/work/practice-intake/

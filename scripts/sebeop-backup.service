@@ -1,0 +1,13 @@
+[Unit]
+Description=Encrypted Sebeop account and activity backup
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/sebeop/scripts/backup-server.sh daily
+# Includes up to 30 minutes waiting for the deploy/backup lock (backup-server.sh flock -w 1800).
+TimeoutStartSec=3600
+# After SIGTERM the cleanup trap restarts the service and removes the stage copy; give it time before SIGKILL.
+TimeoutStopSec=900
+UMask=0077
+Nice=10

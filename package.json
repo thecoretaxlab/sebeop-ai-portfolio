@@ -1,0 +1,33 @@
+{
+  "name": "sebeop-ai",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "fetch:laws": "node --env-file-if-exists=.env scripts/fetch-laws.ts",
+    "test": "node --env-file-if-exists=.env --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "eval": "node --env-file-if-exists=.env scripts/run-eval.ts",
+    "fetch:rulings": "node --env-file-if-exists=.env scripts/fetch-rulings.ts",
+    "index:rulings": "node --env-file-if-exists=.env scripts/index-rulings.ts",
+    "index:citations": "node --env-file-if-exists=.env scripts/index-citations.ts",
+    "web": "node --env-file-if-exists=.env src/web/server.ts",
+    "update": "node --env-file-if-exists=.env scripts/update.ts",
+    "user": "node --env-file-if-exists=.env scripts/user.ts",
+    "fetch:thdcmp": "node --env-file-if-exists=.env scripts/fetch-thdcmp.ts",
+    "semantic": "node --env-file-if-exists=.env scripts/build-semantic.ts",
+    "digest": "node --env-file-if-exists=.env scripts/digest-events.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "docx": "^9.8.1",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.125.0",
+    "@huggingface/transformers": "^3.8.1",
+    "unpdf": "^1.8.1"
+  }
+}

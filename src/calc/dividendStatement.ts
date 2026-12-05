@@ -1,0 +1,22 @@
+import type {DividendBatchResult,BatchRow} from './dividendBatch.ts';
+type Found=Extract<DividendBatchResult,{status:'found'}> & {resultId?:string;meta?:{calcVersion?:string;syncedAt?:string}};
+const heading=['주주코드','주주 구분','현금 대가(원)','현물 평가액(원)','취득가액(원)','의제배당(원)','원천징수 소득세(원)','지방소득세(원)','세액 합계(원)','상태·확인할 사항'];
+const kind=(v:string)=>({individual:'개인 거주자',corporate:'내국법인',nonresident:'비거주자·외국법인'}[v]??v);
+export function statementRow(r:BatchRow):(string|number)[]{
+  const v=r.result,w=v.status==='found'?v.withholding:undefined,known=w?.status==='found'||w?.status==='not_subject';
+  const why=v.status!=='found'?v.message:w?.status==='not_available'?w.message:w?.status==='not_requested'?'원천징수 미계산':w?.status==='not_subject'?'원천징수 비대상 · 법인세 비과세 아님':w?.status==='found'&&w.smallAmountExempt?'소액부징수':v.summary.deemedDividend===0?'의제배당 없음':'계산 완료';
+  return [r.code,kind(r.input.shareholder),r.input.cash!,r.input.propertyValue!,r.input.taxBasis!,v.status==='found'?v.summary.deemedDividend:'보류',known?w.incomeTax:'보류',known?w.localTax:'보류',known?w.total:'보류',why];
+}
+const basis=(r:Found)=>[...new Set(r.rows.flatMap(x=>x.result.status==='found'?[...x.result.cites.map(c=>c.cite+' — '+c.used),...((x.result.withholding?.status==='found'||x.result.withholding?.status==='not_subject')?x.result.withholding.cites.map(c=>c.cite+' — '+c.used):[])]:[]))];
+const metadata=(r:Found)=>[['의제배당 계산명세서 — 검토용'],['거래',r.input.shared.event==='redemption'?'감자·주식 소각':'확정된 청산'],['귀속일',r.asOf],['기록 번호',r.resultId??''],['계산기 판',r.meta?.calcVersion??''],['자료 갱신 기준',r.meta?.syncedAt??'']];
+// 모든 셀을 따옴표로 감싸고 문자열 수식을 차단한다. 값만 내보내며 엑셀 수식은 생성하지 않는다.
+const csvCell=(v:string|number)=>'"'+(typeof v==='string'&&/^[\s]*[=+\-@\t\r]/.test(v)?"'"+v:String(v)).replaceAll('"','""')+'"';
+export function dividendCsv(r:Found):string{
+  const s=r.summary,p=r.partial,rows:(string|number)[][]=[...metadata(r),[],heading,...r.rows.map(statementRow),[],['입력 주주 합계','','','','',s.deemedDividend??'미확정',s.incomeTax??'미확정',s.localTax??'미확정',s.total??'미확정',`입력 ${s.participantCount}명 / 배당 계산 ${s.calculatedCount}명 / 세액 확인 ${s.withholdingCount}명`],['계산 가능한 금액 소계','','','','',p.deemedDividend,p.incomeTax,p.localTax,p.total,`배당 ${s.calculatedCount}명 / 세액 ${s.withholdingCount}명 각각 집계. 전체 신고 금액 아님.`],[],...r.notes.map(n=>[n]),['적용 근거'],...basis(r).map(n=>[n])];
+  return '\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+const esc=(v:unknown)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+export function dividendPrint(r:Found):string{
+  const s=r.summary,p=r.partial,amount=(v:number|null)=>v===null?'미확정':v.toLocaleString('ko-KR')+'원';
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>의제배당 계산명세서</title><style>body{font:14px/1.6 sans-serif;max-width:1200px;margin:30px auto;padding:0 20px;color:#222}h1{font-size:23px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #bbb;padding:7px;text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child,td:last-child{text-align:left}th{background:#f3f3f3}ul{padding-left:20px}.meta{color:#555}.summary{border:1px solid #aaa;padding:12px;margin:16px 0}@page{size:A4 landscape;margin:12mm}@media print{body{margin:0;padding:0}thead{display:table-header-group}tr{break-inside:avoid}.help{display:none}}</style></head><body><h1>의제배당 계산명세서 — 검토용</h1><p class="help">브라우저 인쇄 메뉴에서 출력하거나 PDF로 저장할 수 있습니다.</p><p class="meta">${metadata(r).slice(1).map(a=>a.map(esc).join(': ')).join(' · ')}</p><p>입력 ${s.participantCount}명 · 배당 계산 ${s.calculatedCount}명 · 세액 확인 ${s.withholdingCount}명 · 세액 미확정 ${s.heldCount}명</p><table><thead><tr>${heading.map(h=>'<th>'+esc(h)+'</th>').join('')}</tr></thead><tbody>${r.rows.map(row=>'<tr>'+statementRow(row).map(v=>'<td>'+esc(typeof v==='number'?v.toLocaleString('ko-KR'):v)+'</td>').join('')+'</tr>').join('')}</tbody></table><div class="summary"><b>입력 주주 합계</b> 의제배당 ${amount(s.deemedDividend)} / 소득세 ${amount(s.incomeTax)} / 지방소득세 ${amount(s.localTax)} / 세액 ${amount(s.total)}<br>계산 가능한 금액 소계: 의제배당 ${s.calculatedCount}명 ${amount(p.deemedDividend)} / 세액 ${s.withholdingCount}명 ${amount(p.total)} (배당·세액 각각 계산된 행만 집계)</div><ul>${r.notes.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul><h2>적용 근거</h2><ul>${basis(r).map(n=>'<li>'+esc(n)+'</li>').join('')}</ul></body></html>`;
+}

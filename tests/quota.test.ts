@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { addUser, listUsers, setAiLimits } from "../src/web/auth.ts";
+import { consumeQuota, quotaStatus } from "../src/web/quota.ts";
+test("월 경계·영구 저장·동시 요청과 관리자 한도 변경", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "sebeop-quota-"));
+  await addUser(dir, "owner", "fictional-only-password", "admin");
+  await addUser(dir, "guest", "fictional-only-password", "ext");
+  await assert.rejects(setAiLimits(dir, "guest", "guest", { questions: 999, summaries: 999 }));
+  await assert.rejects(setAiLimits(dir, "owner", "guest", { questions: -1, summaries: 0 }));
+  await setAiLimits(dir, "owner", "guest", { questions: 2, summaries: 0 });
+  const now = new Date("2026-10-31T14:59:59Z");
+  const results = await Promise.allSettled(Array.from({ length: 8 }, () => consumeQuota(dir, "guest", "questions", now)));
+  assert.equal(results.filter((r) => r.status === "fulfilled").length, 2);
+  const user = listUsers(dir).find((u) => u.name === "guest")!;
+  assert.equal((await quotaStatus(dir, user, now)).used.questions, 2);
+  await assert.rejects(consumeQuota(dir, "guest", "summaries", now));
+  await consumeQuota(dir, "guest", "questions", new Date("2026-10-31T15:00:00Z"));
+  assert.equal((await quotaStatus(dir, user, new Date("2026-10-31T15:00:01Z"))).used.questions, 1);
+  await writeFile(path.join(dir, "quota", "2026-10.json"), "broken");
+  await assert.rejects(consumeQuota(dir, "guest", "questions", now), /읽지 못해/);
+});
